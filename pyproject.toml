@@ -23,6 +23,11 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest",
+    "duckdb>=1.1.0",
+]
+# SQL-lagret i sql/: pip install -e ".[sql]"
+sql = [
+    "duckdb>=1.1.0",
 ]
 
 [tool.setuptools.packages.find]

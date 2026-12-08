@@ -9,3 +9,7 @@ data/raw/pipeline.log
 .ipynb_checkpoints/
 .DS_Store
 .claude/
+
+# DuckDB-databaser (byggs om från Parquetfilerna av skripten i sql/)
+data/*.duckdb
+data/*.duckdb.wal
