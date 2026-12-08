@@ -4,7 +4,7 @@
 
 Det här projektet mäter var Sveriges 290 kommuner står i skattekraft mot riksgenomsnittet, åt vilket håll de rör sig, och vilka strukturella faktorer som förklarar skillnaderna. Det är i första hand **beskrivande**: modellen förklarar skillnader mellan kommuner, den förutsäger dem inte.
 
-**Innehåll:** [Frågor projektet svarar på](#frågor-projektet-svarar-på) · [Så läser du siffrorna](#så-läser-du-siffrorna) · [Snabbstart](#snabbstart) · [Modell](#modell) · [Datakällor](#datakällor) · [Två index](#två-index-som-inte-får-blandas) · [Regenerera datan](#regenerera-datan) · [Vad testerna garanterar](#vad-testerna-garanterar) · [Begränsningar](#begränsningar) · [Felsökning](#felsökning)
+**Innehåll:** [Frågor projektet svarar på](#frågor-projektet-svarar-på) · [Så läser du siffrorna](#så-läser-du-siffrorna) · [Snabbstart](#snabbstart) · [Modell](#modell) · [Datakällor](#datakällor) · [Två index](#två-index-som-inte-får-blandas) · [Regenerera datan](#regenerera-datan) · [SQL](#sql-och-kommundatabasen) · [Vad testerna garanterar](#vad-testerna-garanterar) · [Begränsningar](#begränsningar) · [Felsökning](#felsökning)
 
 **Varför?** Skattekraften varierar enormt: 2026 hade Danderyd 517 000 kr per invånare medan Högsby, den lägsta kommunen, hade 198 000 kr, alltså index 208 respektive 80.
 
@@ -189,6 +189,42 @@ python scripts/download_geojson.py
 ```
 
 **Prognosen har en grind.** Klarar den inte sitt eget efterhandstest skrivs `artifacts/forecast.parquet` inte alls, och dashboarden renderar utan prognospanel. Det är ett avsiktligt utfall, inte ett fel.
+
+## SQL och Kommundatabasen
+
+All data i projektet går också att läsa in i en [DuckDB](https://duckdb.org)-databas, så att siffrorna i den här README:n kan återskapas med vanlig SQL. Parquetfilerna är fortfarande källan till sanning; databasen är en kopia som byggs om och ignoreras av git.
+
+```bash
+pip install -e ".[sql]"
+python sql/build_database.py --check      # bygger data/skattekraft.duckdb och kör alla frågor
+duckdb data/skattekraft.duckdb             # eller öppna den i DuckDB:s CLI eller DBeaver
+```
+
+| Fråga | Vad den besvarar | SQL |
+|---|---|---|
+| [01](sql/queries/01_index_fran_grunden.sql) | Går indexet att räkna fram ur kronor? | `AVG() OVER (PARTITION BY ...)` |
+| [02](sql/queries/02_tva_index.sql) | Hur skiljer sig vårt index från SCB:s? | två `RANK()`, `corr()` |
+| [03](sql/queries/03_hogst_och_lagst.sql) | Högst och lägst skattekraft | `ROW_NUMBER()`, `QUALIFY` |
+| [04](sql/queries/04_forflyttning.sql) | Hur många tappade i index fast kronorna ökade? | `LAG(..., 5)`, namngivet `WINDOW` |
+| [05](sql/queries/05_riksgenomsnitt.sql) | Hur mycket har snittet vuxit sedan 2010? | `FIRST_VALUE` |
+| [06](sql/queries/06_lan_oversikt.sql) | Hur fördelar sig skattekraften över länen? | `GROUP BY ROLLUP`, `median` |
+| [07](sql/queries/07_jamforbara_kommuner.sql) | Vilka fem kommuner ligger närmast? | självjoin, `QUALIFY` |
+| [08](sql/queries/08_vad_forklarar_laget.sql) | Vad förklarar en kommuns läge? | `CASE`, `greatest` |
+| [09](sql/queries/09_drivkraft_eller_kontroll.sql) | Vilka variabler skiljer sig från slumpen? | `CASE` på konfidensintervall |
+| [10](sql/queries/10_prognosens_kvalitet.sql) | Hur bra är prognosen i efterhand? | aggregat mot naiva alternativ |
+| [11](sql/queries/11_datakvalitet.sql) | Är panelen komplett? | `FILTER`-aggregat |
+
+### Kommundatabasen: tre projekt i en databas
+
+Skattekraftspanelen, [Kommunal Finansiell Riskindikator](https://github.com/Maibra23/Finansiella-riskindikator) och [SHAI](https://github.com/Maibra23/Swedish-Housing-Affordability-Indicator) beskriver samma 290 kommuner med samma kommunkoder. `sql/kommundatabasen/` lägger dem i en gemensam databas, med de två andra projekten lästa från lokala kloner bredvid det här repot eller direkt från GitHub.
+
+```bash
+python sql/kommundatabasen/build_kommundatabasen.py --check
+```
+
+Vyn `kommunprofil` har en rad per kommun och år 2014 till 2024 med finansiell risk, boendekostnad och skattekraft. Frågorna i `sql/kommundatabasen/queries/` kontrollerar att nycklarna matchar, korstabulerar klasserna, mäter sambanden mellan måtten och tar fram kommuner som är både ekonomiskt sårbara och har höga boendekostnader i förhållande till inkomsten.
+
+`tests/test_sql_layer.py` kontrollerar att SQL-svaren stämmer med pipelinen, appens logik och siffrorna i den här README:n.
 
 ---
 
