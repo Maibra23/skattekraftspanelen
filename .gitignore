@@ -9,3 +9,6 @@ data/raw/pipeline.log
 .ipynb_checkpoints/
 .DS_Store
 .claude/
+
+# Local development settings
+.cursor/
