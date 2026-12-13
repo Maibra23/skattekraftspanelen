@@ -13,3 +13,6 @@ data/raw/pipeline.log
 # DuckDB-databaser (byggs om från Parquetfilerna av skripten i sql/)
 data/*.duckdb
 data/*.duckdb.wal
+
+# Local development settings
+.cursor/
