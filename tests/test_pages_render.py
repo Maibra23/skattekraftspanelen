@@ -14,14 +14,18 @@ because the shared sidebar calls `st.page_link`, which needs a multipage
 context to resolve.
 """
 
+from pathlib import Path
+
 import pytest
 from streamlit.testing.v1 import AppTest
 
 _PAGES = ["pages/01_Riksoversikt.py", "pages/02_Kommunjamforelse.py"]
+# Absolute, because newer Streamlit resolves a relative path against this test file
+_APP = Path(__file__).resolve().parent.parent / "app.py"
 
 
 def _landing() -> AppTest:
-    app = AppTest.from_file("app.py", default_timeout=120)
+    app = AppTest.from_file(str(_APP), default_timeout=120)
     app.run()
     return app
 
