@@ -1,0 +1,62 @@
+name: Keep app awake
+
+# Streamlit Community Cloud puts an app to sleep after a period without
+# visitors. A plain HTTP request does not wake it: the sleeping page needs a
+# click on "Yes, get this app back up!". This job opens the app in a real
+# browser, clicks that button when it is shown and waits until the app has
+# rendered, so a visitor never lands on the sleep page.
+#
+# Setup: add a repository secret named APP_URL with the full app URL,
+# for example https://<app>.streamlit.app
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright with Chromium
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Open the app and wake it if needed
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          python - <<'EOF'
+          import os
+          import sys
+
+          from playwright.sync_api import sync_playwright
+
+          url = os.environ.get("APP_URL", "").strip()
+          if not url:
+              sys.exit("APP_URL secret is not set")
+          main = "[data-testid='stMainBlockContainer']"
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch()
+              page = browser.new_page()
+              page.goto(url, wait_until="domcontentloaded", timeout=90_000)
+              for second in range(120):
+                  wake = page.get_by_role("button", name="get this app back up")
+                  if wake.count() and wake.first.is_visible():
+                      print("App was asleep, clicking the wake button")
+                      wake.first.click()
+                  if any(f.locator(main).count() for f in page.frames):
+                      print(f"App rendered after {second} s")
+                      break
+                  page.wait_for_timeout(1000)
+              else:
+                  sys.exit("The app did not render within 120 s")
+              browser.close()
+          EOF
