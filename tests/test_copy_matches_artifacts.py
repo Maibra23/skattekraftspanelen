@@ -100,9 +100,24 @@ def _attribution(d, kommun):
     return (
         f"{kommun} ligger {_sv(-row['total_gap'])} indexenheter under "
         f"riksgenomsnittet",
-        f"{_sv(-row['contrib_edu_share'])} av dem till utbildningsnivån och "
+        f"{_sv(-row['contrib_edu_share'])} till utbildningsnivån och "
         f"{_sv(-row['contrib_unemployment_rate'])} till arbetslösheten",
+        f"Tillsammans är det {_overshoot(row)}",
     )
+
+
+def _overshoot(row) -> str:
+    """How much the two contributions together exceed the gap.
+
+    Both worked kommuner lie below the mean and are explained slightly too
+    well, so the residual is positive. The wording depends on that sign, and a
+    rerun that flips it must fail here rather than leave the sentence wrong.
+    """
+    assert row["total_gap"] < 0 < row["residual"]
+    if 0.4 <= row["residual"] < 0.5:
+        return "knappt en halv enhet mer än hela avståndet"
+    shown = _sv(row["residual"])
+    return f"{shown} mer än hela avståndet, och de {shown} är den oförklarade delen"
 
 
 def _forecast_sentence(d, kommun):
@@ -177,15 +192,10 @@ CLAIMS = {
     # Worked decompositions, one per guide.
     "goinge_gap": lambda d: _attribution(d, "Östra Göinge")[0],
     "goinge_attribution": lambda d: _attribution(d, "Östra Göinge")[1],
-    "goinge_residual": lambda d: (
-        f"lämnar {_sv(abs(d.decomposition.loc['Östra Göinge', 'residual']), 2)} "
-        f"oförklarat"
-    ),
+    "goinge_residual": lambda d: _attribution(d, "Östra Göinge")[2],
     "filipstad_gap": lambda d: _attribution(d, "Filipstad")[0],
     "filipstad_attribution": lambda d: _attribution(d, "Filipstad")[1],
-    "filipstad_residual": lambda d: (
-        f"lämnar {_sv(abs(d.decomposition.loc['Filipstad', 'residual']))} oförklarat"
-    ),
+    "filipstad_residual": lambda d: _attribution(d, "Filipstad")[2],
     "danderyd_gap": lambda d: (
         f"Danderyd ligger {_sv(d.decomposition.loc['Danderyd', 'total_gap'])}"
     ),

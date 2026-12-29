@@ -64,7 +64,7 @@ SWEDISH_LABELS = {
     "answer_why_top": "{driver} väger tyngst",
     "answer_why_text": (
         "Avståndet till genomsnittet, uppdelat på det som modellen kan skilja "
-        "ut. Mätt i SCB:s index för {year}."
+        "ut. Samma index som ovan, men för {year}."
     ),
     "answer_why_sum": "Summa",
     "answer_peers": "Fem kommuner på samma nivå",
@@ -312,23 +312,24 @@ SWEDISH_LABELS = {
         "\n\n"
         "**Vad diagrammet säger just nu**"
         "\n\n"
-        "Utbildningsandelen ligger på +10,0 indexenheter per "
-        "standardavvikelse, med intervallet +6,4 till +13,7. Hela strecket "
-        "ligger klart över noll. Öppen arbetslöshet ligger på -2,7 med "
-        "intervallet -3,8 till -1,5, alltså helt under noll."
+        "Utbildningsandelen ligger på +10,9 indexenheter per "
+        "standardavvikelse, med intervallet +6,9 till +15,0. Hela strecket "
+        "ligger klart över noll. Öppen arbetslöshet ligger på -2,9 med "
+        "intervallet -4,2 till -1,7, alltså helt under noll."
         "\n\n"
-        "Försörjningskvoten ligger på -0,6 med intervallet -2,4 till +1,2, "
+        "Försörjningskvoten ligger på -0,7 med intervallet -2,7 till +1,3, "
         "som omsluter noll. Räknat i råa koefficienter ser försörjningskvoten "
         "störst ut av alla fyra. Räknat i verklig effekt mellan kommuner går "
         "den inte att skilja från ingenting."
         "\n\n"
         "**Två färdiga uträkningar**"
         "\n\n"
-        "Filipstad ligger 16,7 indexenheter under riksgenomsnittet. Modellen "
-        "hänför 12,9 av dem till utbildningsnivån och 4,0 till "
-        "arbetslösheten, och lämnar 0,1 oförklarat."
+        "Filipstad ligger 17,8 indexenheter under riksgenomsnittet. Modellen "
+        "hänför 14,1 till utbildningsnivån och 4,3 till arbetslösheten. "
+        "Tillsammans är det 0,6 mer än hela avståndet, och de 0,6 är den "
+        "oförklarade delen."
         "\n\n"
-        "Danderyd ligger 99,3 enheter över, och där förklarar samma modell "
+        "Danderyd ligger 108,6 enheter över, och där förklarar samma modell "
         "knappt hälften. Sambandet är starkast i mitten av fördelningen och "
         "svagast i toppen, så för de allra rikaste kommunerna ska "
         "dekomponeringen läsas med försiktighet."
@@ -756,10 +757,11 @@ SWEDISH_LABELS = {
         "\n\n"
         "**En färdig uträkning**"
         "\n\n"
-        "Östra Göinge ligger 12,7 indexenheter under riksgenomsnittet. "
-        "Modellen hänför 8,4 av dem till utbildningsnivån och 4,4 till "
-        "arbetslösheten, och lämnar 0,03 oförklarat. Nästan hela avståndet "
-        "går alltså att peka på."
+        "Östra Göinge ligger 13,5 indexenheter under riksgenomsnittet. "
+        "Modellen hänför 9,2 till utbildningsnivån och 4,8 till "
+        "arbetslösheten. Tillsammans är det knappt en halv enhet mer än hela "
+        "avståndet, och den skillnaden är den oförklarade delen. Nästan hela "
+        "avståndet går alltså att peka på."
         "\n\n"
         "**Vad du inte kan läsa ut**"
         "\n\n"
@@ -1185,7 +1187,7 @@ def format_signed_pct(value: float, decimals: int = 1) -> str:
 #: How many decimals each displayed quantity carries.  Collected here because
 #: the same number was previously shown three different ways: relative position
 #: appeared as "79,9" on one card, "80" in a selector and "208.1" in a table,
-#: and the effect chart said "-2,7" where the table beside it said "-2,69".
+#: and the effect chart said "-2,9" where the table beside it said "-2,93".
 #: More decimals than the measurement supports reads as false precision.
 DISPLAY_DECIMALS = {
     "index": 0,         # an index point is the meaningful unit; SCB rounds too
@@ -1224,7 +1226,7 @@ def format_effect(value: float) -> str:
         value: Effect in index points.
 
     Returns:
-        Formatted string like '+10,0'.
+        Formatted string like '+10,9'.
     """
     return _signed(value, DISPLAY_DECIMALS["effect"])
 
@@ -1236,7 +1238,7 @@ def format_interval(low: float, high: float) -> str:
         high: Upper bound.
 
     Returns:
-        Formatted string like '+6,4 till +13,7'.
+        Formatted string like '+6,9 till +15,0'.
     """
     return f"{format_effect(low)} till {format_effect(high)}"
 

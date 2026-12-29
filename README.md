@@ -97,14 +97,14 @@ Index_i = alpha + beta_1*Arbetsloshet_i + beta_2*Forsorjningskvot_i
           + beta_3*Befolkningstillvaxt_i + beta_4*Utbildningsandel_i + epsilon_i
 ```
 
-R² = 0,69. Av de fyra variablerna går bara två att särskilja mellan kommuner:
+`Index_i` är vårt eget index, samma som visas överallt annars i dashboarden. R² = 0,69. Av de fyra variablerna går bara två att särskilja mellan kommuner:
 
 | Variabel | Effekt per standardavvikelse | 95 % KI | Går att särskilja |
 | --- | --- | --- | --- |
-| Andel eftergymnasialt utbildade | +10,0 indexenheter | +6,4 till +13,7 | Ja |
-| Öppen arbetslöshet | −2,7 indexenheter | −3,8 till −1,5 | Ja |
-| Försörjningskvot | −0,6 indexenheter | −2,4 till +1,2 | Nej, omsluter noll |
-| Befolkningstillväxt | −0,6 indexenheter | −2,0 till +0,9 | Nej, omsluter noll |
+| Andel eftergymnasialt utbildade | +10,9 indexenheter | +6,9 till +15,0 | Ja |
+| Öppen arbetslöshet | −2,9 indexenheter | −4,2 till −1,7 | Ja |
+| Försörjningskvot | −0,7 indexenheter | −2,7 till +1,3 | Nej, omsluter noll |
+| Befolkningstillväxt | −0,6 indexenheter | −2,1 till +1,0 | Nej, omsluter noll |
 
 Försörjningskvot och befolkningstillväxt ingår som kontroller och redovisas som siffror, aldrig som staplar. Effekterna anges per standardavvikelse därför att råa koefficienter inte går att jämföra när variablerna mäts i olika enheter.
 
@@ -256,7 +256,7 @@ Dokumenterade i [docs/METHODOLOGY.md](docs/METHODOLOGY.md) avsnitt 7.
 * **Två av fyra variabler går inte att särskilja mellan kommuner.** Orsaken är skala, inte kollinearitet: försörjningskvotens spridning mellan kommuner är 0,116
 * **Utbildningsandelen ligger nära en omskrivning.** Den korrelerar +0,81 med skattekraften och är inte en spak att dra i — se METHODOLOGY §7.15
 * **Dekomponeringen träffar sämst i toppen.** För Danderyd är halva avvikelsen oförklarad; för Filipstad nästan ingen
-* **Prognosen är blygsam.** Spearman +0,33 betyder att ordningen mellan kommuner till stor del förblir oförutsägbar
+* **Prognosen är blygsam.** Spearman +0,31 betyder att ordningen mellan kommuner till stor del förblir oförutsägbar
 * **Ettårig tillväxt går inte att förutsäga** ur den här datan; årsavvikelsernas autokorrelation är ungefär −0,05
 * **Panelen är ojämn i toppen.** Modellen och positionen kan avse olika år; varje kolumn i dashboarden bär sitt eget årtal
 * Simultaneitet: fixed effects adresserar inte omvänd kausalitet

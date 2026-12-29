@@ -316,8 +316,8 @@ plot_df["label"] = plot_df["variable"].map(_VAR_LABEL_MAP)
 plot_df = plot_df.sort_values("beta_sd")
 
 # A dot-and-whisker, not a bar chart.  A bar encodes accumulation from zero and
-# fills the space the interval needs: for education the CI runs +6.4 to +13.7,
-# so a 0-to-10 bar hid its entire lower half behind the fill.  A point with a
+# fills the space the interval needs: for education the CI runs +6.9 to +15.0,
+# so a 0-to-11 bar hid its entire lower half behind the fill.  A point with a
 # whisker shows the estimate and the whole interval, and makes "crosses zero"
 # — the thing that decides whether a variable is identified — readable at a
 # glance.  It replaced a bar chart, whose fill hid the lower half of the

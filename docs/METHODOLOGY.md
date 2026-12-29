@@ -14,7 +14,7 @@ For data sources and URLs, see `KRI_Dataset_Identification.md`. This document fo
 
 Swedish kommuner finance their operations primarily through municipal income tax (kommunalskatt) levied on residents' taxable employment income. The tax base per inhabitant, *skattekraft*, is therefore the central determinant of a kommun's fiscal capacity.
 
-Skattekraft varies enormously across the 290 kommuner: in 2024, Danderyd reported approximately 481 000 SEK per inhabitant while small Norrland kommuner reported under 150 000 SEK. The Swedish kommunalekonomisk utjämningssystem partially offsets these differences through grants from high-skattekraft to low-skattekraft kommuner, but the underlying tax base remains a real constraint on each kommun's fiscal autonomy and creditworthiness.
+Skattekraft varies enormously across the 290 kommuner: in 2024 the figure was about 481 000 SEK per inhabitant in Danderyd and about 185 000 SEK in Årjäng, the lowest. The Swedish kommunalekonomisk utjämningssystem partially offsets these differences through grants from high-skattekraft to low-skattekraft kommuner, but the underlying tax base remains a real constraint on each kommun's fiscal autonomy and creditworthiness.
 
 ### 1.2 Why study skattekraft *growth* rather than levels
 
@@ -36,8 +36,8 @@ These are the four right-hand-side variables in our model.
 ### 1.4 What this model is NOT
 
 * **Not a causal model.** The estimated coefficients describe associations within a panel, not causal effects. Reverse causality (low growth leads to unemployment) is plausible. The fixed-effects specification controls for time-invariant confounders but not for simultaneity.
-* **Not a one-year forecast, as of 2026-09-07.** One-year growth is not recoverable from this data (§3.4). The forecast is five-year drift in relative position, scored out of sample before shipping, at Spearman +0.329 (§3.5).
-* **Not a lever.** `edu_share` correlates +0.810 with the tax base index and is by far the strongest cross-sectional driver. "Kommuner whose residents are more educated have a higher tax base" is robust and close to mechanical; it is a description of the same underlying fact, not an instrument a kommun can pull. See §7.15.
+* **Not a one-year forecast, as of 2026-09-07.** One-year growth is not recoverable from this data (§3.4). The forecast is five-year drift in relative position, scored out of sample before shipping, at Spearman +0.312 (§3.5).
+* **Not a lever.** `edu_share` correlates +0.811 with the index and is by far the strongest cross-sectional driver. "Kommuner whose residents are more educated have a higher tax base" is robust and close to mechanical; it is a description of the same underlying fact, not an instrument a kommun can pull. See §7.15.
 * **Not a substitute for the official utjämningssystem analysis.** That analysis uses confidential micro-data and richer covariates. This is a public-data, replicable analog.
 
 ---
@@ -55,7 +55,7 @@ $$
 Where:
 * `DeltaTaxBase_it` = year-over-year percent change in skattekraft per inhabitant, current SEK
 * `alpha_i` = kommun fixed effect (290 dummies, one omitted)
-* `gamma_t` = year fixed effect (15 dummies, one omitted)
+* `gamma_t` = year fixed effect (one dummy per estimation year, one omitted)
 * `beta_1, beta_2, beta_3, beta_4` = structural coefficients
 * `epsilon_it` = idiosyncratic error
 
@@ -71,13 +71,13 @@ Since 2026-09-07 the **primary** version of this equation carries the RHS variab
 | `population_growth_pct` | `(pop_total_t / pop_total_{t-1} - 1) * 100`, where `pop_total` is **SCB's published all-ages total**, not a sum of the age cells (§12.8) |
 | `edu_share` | `100 × (SUN 6 + SUN 7) / (all SUN levels)`, ages 25–64, both sexes, from SCB UF0506 |
 
-*The `edu_share` denominator was incomplete here until 2026-09-07 and is stated precisely now, because the choice moves the level materially.* The denominator is **every** person aged 25–64 including SUN level `US` — *uppgift om utbildningsnivå saknas*. Excluding the unknowns instead would raise Danderyd from 61.17 to 63.27 and Filipstad from 11.89 to 12.28 (2024), so the choice shifts levels by roughly 0.4–2.1 points and shifts them *unevenly*, more for high-education kommuner. It barely moves the ranking, but `edu_share` is the dominant cross-sectional driver (β × SD = +10.03), so any figure quoted from it depends on this convention. Verified live against SCB on 2026-09-07: the panel reproduces the with-`US` definition exactly (max abs diff 0.0).
+*The `edu_share` denominator was incomplete here until 2026-09-07 and is stated precisely now, because the choice moves the level materially.* The denominator is **every** person aged 25–64 including SUN level `US` — *uppgift om utbildningsnivå saknas*. Excluding the unknowns instead would raise Danderyd from 61.17 to 63.27 and Filipstad from 11.89 to 12.28 (2024), so the choice shifts levels by roughly 0.4–2.1 points and shifts them *unevenly*, more for high-education kommuner. It barely moves the ranking, but `edu_share` is the dominant cross-sectional driver (β × SD = +10.94), so any figure quoted from it depends on this convention. Verified live against SCB on 2026-09-07: the panel reproduces the with-`US` definition exactly (max abs diff 0.0).
 
 ### 2.3 Sample
 
 * **Cross-sectional units:** 290 kommuner (all Swedish municipalities, 2024 boundaries)
 * **Time period:** 2010 to 2027 (18 years, annual)
-* **Total observations:** 4 930 (**unbalanced** — see 2.3.1)
+* **Total observations:** 5 220 (**unbalanced** — see 2.3.1)
 * **Estimation sample:** 2010 to 2024, where all four structural variables exist
 * **Lag for growth variables:** 2010 growth requires 2009 levels for skattekraft and population; ensure fetch covers 2009 even though 2009 is dropped from the regression sample.
 
@@ -122,7 +122,7 @@ Truncating every source to the shortest would discard the newest skattekraft, wh
 | `AM0207` (RAMS) | municipal series end 2018/2021 |
 | Kolada `N01720`, `N03937` | carry 2025, but at 0.72x and 3.65x our levels respectively; splicing puts a definitional break at the estimation year. See 12.6 |
 
-**The cost of waiting is low.** Relative position is near-frozen: Spearman(position_t, position_t+1) = 0.991 and 0.929 at ten years. Moving the cross-section from 2024 to 2025 would move the median kommun **2 rank places out of 290**. The descriptive spine, which is what users see, is unaffected either way because it is computed from skattekraft alone and already runs to 2026.
+**The cost of waiting is low.** Relative position is near-frozen: Spearman(position_t, position_t+1) = 0.991 and 0.929 at ten years. Moving the cross-section from 2024 to 2025 would move the median kommun **2 rank places out of 290**. The descriptive spine, which is what users see, is unaffected either way because it is computed from skattekraft alone and already runs to 2027.
 
 ### 2.4 Estimation
 
@@ -166,7 +166,7 @@ The estimated specifications agree. Values below are from `artifacts/coefficient
 
 The lagged spec is better identified on the variable that carries the signal and explains 4.4× more of the within-kommun variation. It is also the only version usable for forecasting, since it needs no contemporaneous data. `edu_share` is insignificant in both (|t| < 0.7) and its sign flip between them is noise, not a finding — education is a between-kommun variable, and the entity effects absorb it (§7.7).
 
-**A naming caveat.** The `spec` values in `coefficients.parquet` are unchanged: the demoted contemporaneous spec is still called `main`, because the deployed dashboard filters on that literal string and artifacts are a published contract (§11.7). Primacy is carried by the `role` column. The rename belongs to the UI cutover commit.
+**A naming caveat.** The `spec` values in `coefficients.parquet` are unchanged: the demoted contemporaneous spec is still called `main`, because artifacts are a published contract (§11.7). Primacy is carried by the `role` column, which is what the dashboard filters on.
 
 | Remaining robustness spec | Specification | Why |
 |---|---|---|
@@ -181,7 +181,7 @@ If the primary coefficients are stable across these specifications, the model is
 
 *Added 2026-09-07 (T2.4).*
 
-The two-way FE model is the **within-time inference panel**: it answers "within a kommun over time, how do its structural conditions move with its tax base growth?" It is not the ranking engine and never was one. 98.2 % of the variation in relative position is *between* kommuner (§1.2 of the remediation plan), and `alpha_i` absorbs exactly that variation. Ranking and the position decomposition come from the cross-sectional estimator (`src/model/estimate_cross.py`, `artifacts/coefficients_cross.parquet`).
+The two-way FE model is the **within-time inference panel**: it answers "within a kommun over time, how do its structural conditions move with its tax base growth?" It is not the ranking engine and never was one. 98 % of the variation in relative position is *between* kommuner, and `alpha_i` absorbs exactly that variation. Ranking and the position decomposition come from the cross-sectional estimator (`src/model/estimate_cross.py`, `artifacts/coefficients_cross.parquet`).
 
 The two models must be presented as separate findings under separate headings. The FE panel's heading is *"Samband inom kommuner över tid"* (`SWEDISH_LABELS["within_section_title"]`), and its accompanying caveat states that these coefficients cannot rank kommuner.
 
@@ -267,39 +267,37 @@ The forecast lost to guessing the national mean by 55 %, and the risk classes di
 
 **The gate is enforced in code.** `build_forecast` raises `ForecastRejected` and writes nothing when out-of-sample Spearman falls below 0.25. A project without a forward-looking number is a supported outcome, not a failure; leaving that decision to a reader's discipline is how the previous forecast shipped.
 
-**Honest reading of the result.** ρ = 0.31 is modest. It means the ordering between kommuner remains largely unpredictable and the intervals are wide — Överkalix's five-year forecast is −1.30 index points with an interval of [−3.82, +1.01], which spans zero. The dashboard prints that interval beside the point estimate rather than hiding it.
+**Honest reading of the result.** ρ = 0.31 is modest. It means the ordering between kommuner remains largely unpredictable and the intervals are wide — Överkalix's five-year forecast is −1.30 index points with an interval of [−3.85, +0.93], which spans zero. The dashboard prints that interval beside the point estimate rather than hiding it.
 
 ---
 
-## 4. Decomposition (Path B: Structural Explanation)
+## 4. Decomposition of the position gap
+
+*Rewritten 2026-12-29. The earlier text described the growth decomposition that was removed on 2026-09-09 (§13.5).*
 
 ### 4.1 Construction
 
-For each kommun *i* in 2024, decompose the gap between its actual growth and the national mean:
+For each kommun *i* in the analysis year, 2024, the gap between its index and the average kommun is split across the variables of the cross-sectional model (`src/model/estimate_cross.py`):
 
 $$
-\Delta\text{TaxBase}_{i, 2024} - \bar{\Delta\text{TaxBase}}_{2024} = \sum_{k=1}^{4} \hat{\beta}_k \cdot (X_{ki, 2024} - \bar{X}_{k, 2024}) + (\hat{\alpha}_i - \bar{\hat{\alpha}}) + (\varepsilon_{i, 2024} - \bar{\varepsilon}_{2024})
+P_{i} - 100 = \hat{\beta}_{edu} (X_{edu,i} - \bar{X}_{edu}) + \hat{\beta}_{unemp} (X_{unemp,i} - \bar{X}_{unemp}) + r_i
 $$
 
-This expresses the gap as the sum of:
-* Four structural contributions (one per RHS variable)
-* A kommun fixed-effect contribution (time-invariant unobservables)
-* A residual (idiosyncratic 2024 shock)
+where *P* is `relative_position`, the unweighted index in which the average kommun is 100. It is the same index as the ranking, the map and the first page use, so the gap here is the headline index minus 100 for every kommun. `tests/test_decompose_cross.py` checks that for all 290.
+
+Only the two variables that can be told apart from zero get a contribution of their own. The dependency ratio and population growth are in the fitted model as controls. Their contributions are part of the residual *r* and are written to the artifact as `control_*` columns.
+
+*Until 2026-12-29 the model used SCB's population-weighted index as its outcome while the rest of the dashboard used ours. The two scales differ by about 8 points, so the same kommun showed two different gaps on one page. The change moved R² from 0.690 to 0.692 and left every conclusion standing.*
 
 ### 4.2 Display in dashboard
 
-Horizontal bar chart, one bar per contribution component:
-* Positive bars (green) = factor contributes to *higher* growth than national average
-* Negative bars (red) = factor contributes to *lower* growth than national average
-* Bars sum to the total gap
-
-For interpretability, the residual is grouped with kommun fixed effect into a single "Residual (kommunspecifika faktorer)" bar.
+The first page shows one bar per contribution, one for the unexplained part and one for the sum, all in index points and all from the same zero line. The heading names the largest contribution, or says that the model explains only part of the position when the residual is the largest.
 
 ### 4.3 What the decomposition means
 
-For Filipstad (illustrative): "Of the 1.8 percentage point gap below the national mean in 2024, 0.6 pp is explained by lower education share, 0.4 pp by adverse demographics, 0.3 pp by population decline, 0.2 pp by higher unemployment, and 0.3 pp is residual."
+For Filipstad: "The kommun lies 17.8 index points below the average kommun. The model attributes 14.1 to education share and 4.3 to unemployment. Together that is 0.6 more than the whole gap, and the 0.6 is the unexplained part."
 
-This is a valuable controller-level insight: which structural factors are driving underperformance.
+It is a description of how the kommun differs, not a forecast and not a list of levers (§7.2, §7.15).
 
 ---
 
@@ -312,7 +310,7 @@ All user-facing numbers follow Swedish conventions, applied via helpers in `src/
 | Currency (SEK) | Integer with `\u202f` thousands separator + " kr" suffix | `271\u202f000 kr` displayed as `271 000 kr` |
 | Percentage | One decimal, comma decimal separator, " %" suffix | `2,3 %` |
 | Signed percentage | Same with leading sign | `+2,3 %` or `-1,8 %` |
-| Z-score / vulnerability_score | Two decimals, comma decimal, signed | `+0,67` |
+| Index points | One decimal, comma decimal, signed when it is a change or a gap | `+1,1` |
 | Year | Bare integer | `2024` |
 
 Never display SEK with the "SEK" code in user-facing text. Always "kr".
@@ -328,8 +326,8 @@ The pipeline raises an error and stops if any of these fail. Failure indicates a
 | Check | Expected | Source |
 |---|---|---|
 | Highest 2024 skattekraft | Danderyd (kod 0162), approximately 481 000 kr | SCB OE0101 fetched data |
-| Bottom 5 skattekraft kommuner 2024 | All from Norrland or sparsely populated regions | Domain knowledge |
-| National mean skattekraft 2024 | Unweighted mean approximately 231 000 kr (range 200 000-350 000 kr) | Pipeline computed; note: SCB's published "riksmedelvärde" (~271 000 kr) is population-weighted and therefore higher |
+| Lowest 2024 skattekraft | Årjäng, approximately 185 000 kr. The five lowest are in the counties of Värmland, Kalmar and Skåne, not in Norrland | SCB OE0101 fetched data |
+| National mean skattekraft 2024 | Unweighted mean approximately 231 000 kr (range 200 000-350 000 kr) | Pipeline computed; note: SCB's published "riksmedelvärde" (~251 000 kr) is population-weighted and therefore higher |
 | All 290 kommuner present in every year | Yes | Implementation |
 
 ### 6.2 Population checks
@@ -350,20 +348,20 @@ The pipeline raises an error and stops if any of these fail. Failure indicates a
 | Mean tax_base_growth_pct over 2010-2024 | Positive, between 2.5% and 5% annually (observed: 2.65 %) |
 | No kommun has tax_base_growth_pct below -10% in any year | True (observed min: -4.9 %; extreme outliers indicate data error) |
 | 2020 growth distribution | Lower than 2019 (COVID effect visible; observed: 2019 mean 3.2 %, 2020 mean 2.2 %) |
-| Dependency ratio range | 0.5 to 1.25 across kommuner (observed: 0.508-1.241) |
+| Dependency ratio range | 0.5 to 1.3 across kommuner (observed: 0.508-1.241 through 2024, 1.277 in 2025) |
 
 ### 6.4 Model fit checks
 
-*Revised 2026-09-07 (T4.1). The old table judged the project on R²(within) of a specification that is no longer the headline. The checks below are the ones that decide whether this project ships.*
+*Measured values updated 2026-12-29 for the 2027 figures and the common index scale. Revised 2026-09-07 (T4.1). The old table judged the project on R²(within) of a specification that is no longer the headline. The checks below are the ones that decide whether this project ships.*
 
 | Check | Bar | Measured | Status |
 |---|---|---|---|
-| **Cross-sectional R², analysis year** | > 0.60 | **0.690** (0.702 / 0.712 / 0.723 for 2021–2023) | Pass |
-| **Decomposition residual variance share** | < 40 % | **31.2 %**, and 1 − that reproduces the estimator's R² to 0.002 | Pass |
-| **Forecast, out-of-sample Spearman** | > 0.25 or do not ship | **+0.329** over 7 origins, N = 2 030 | Pass |
-| **Forecast beats the naive mean** | RMSE lower | **2.112** against 2.349 | Pass |
-| **Forecast beats persistence** | RMSE lower | 2.112 against **2.978** | Pass |
-| **Interval calibration** | ≈ nominal coverage | **81 %** measured against 80 % nominal, out of sample | Pass |
+| **Cross-sectional R², analysis year** | > 0.60 | **0.692** (0.703 / 0.712 / 0.722 for 2021–2023) | Pass |
+| **Decomposition residual variance share** | < 40 % | **31.0 %**, and 1 − that reproduces the estimator's R² to 0.002 | Pass |
+| **Forecast, out-of-sample Spearman** | > 0.25 or do not ship | **+0.312** over 8 origins, N = 2 320 | Pass |
+| **Forecast beats the naive mean** | RMSE lower | **2.09** against 2.29 | Pass |
+| **Forecast beats persistence** | RMSE lower | 2.09 against **2.94** | Pass |
+| **Interval calibration** | ≈ nominal coverage | **82 %** measured against 80 % nominal, out of sample | Pass |
 | Max VIF, cross-sectional design | < 5 | **1.95** | Pass |
 
 The legacy within-design checks are retained below for continuity, and are no longer what the project stands on:
@@ -381,9 +379,9 @@ The legacy within-design checks are retained below for continuity, and are no lo
 
 ---
 
-## 7. Known Limitations (volunteer in interviews)
+## 7. Known Limitations
 
-These limitations are documented here, displayed in the dashboard's Metod section, and should be raised proactively in interviews. Interviewers respect candidates who self-criticize before being challenged.
+The ones a reader needs in order to trust the numbers are also stated on the page *Så räknas det*.
 
 ### 7.1 Open arbetslöshet is a register-based proxy, not AKU
 
@@ -393,13 +391,13 @@ The unemployment variable comes from Arbetsförmedlingen registrations, not from
 
 Two-way FE controls for time-invariant confounders and aggregate year shocks. It does not address simultaneity (low growth leads to unemployment), measurement error, or omitted time-varying variables. The model is descriptive and predictive, not causal.
 
-### 7.3 Predictions assume structural stability
+### 7.3 The forecast assumes structural stability
 
-The model is trained on 2010-2024 patterns. A 2025 shock unlike anything in the training period would not be captured. COVID is in the training data, which helps for similar future shocks, but a unique event (e.g. a major industrial closure in a single kommun) would be missed.
+The five-year forecast rests on how kommuner have moved since 2010. A shock unlike anything in that period, for instance a large industrial closure in a single kommun, is not captured. The interval comes from the errors the forecast has made before, so it is no wider than the past has been.
 
-### 7.4 Year fixed effect proxy in prediction
+### 7.4 Year fixed effect proxy (historical)
 
-The 2025 year fixed effect is unobserved. We proxy with the mean of 2022-2024 estimated year FE. This is a standard shortcut but introduces uncertainty not reflected in displayed prediction intervals. A more sophisticated approach would model year FE as a time series.
+The retired one-year prediction needed a year effect for a year not yet observed and used the mean of 2022-2024. The forecast that replaced it needs no year effect, because it targets movement relative to the other kommuner (§3.5).
 
 ### 7.5 No housing or migration variables
 
@@ -407,7 +405,7 @@ Migration flows (in/out flytting) and housing market variables (kommun-level hou
 
 ### 7.6 Skattekraft published with 2-year lag relative to income year
 
-The skattekraft figure for year *t* reflects income earned in year *t-2*. The 2025 published number reflects 2023 income. The dashboard displays this lag explicitly in tooltips and the methodology tab.
+The skattekraft figure for year *t* reflects income earned in year *t-2*. The 2025 published number reflects 2023 income. The dashboard states this lag in the explanation of skattekraft on the first page.
 
 **Corrected 2026-09-07 (T4.1).** This section used to say the lag "does not bias the analysis". That is true of the *growth rate calculation* — the lag is consistent across years, so a ratio of two lagged figures is unaffected — and **false of the pairing between X and Y**. Regressing skattekraft growth at *t* on structural variables at *t* pairs each regressor with an outcome that was substantially determined two years earlier.
 
@@ -448,7 +446,7 @@ The within R2 of 0.0083 means that the four structural variables explain only 0.
 
 **Implications for prediction — corrected 2026-09-07, the previous text was factually wrong.**
 
-This section used to say that "the vulnerability score is dominated by the entity fixed effects (historical patterns), not by current structural conditions", and that claim was rendered to users in the Metod tab. It is the opposite of what the artifact says. Decomposing the prediction's variance:
+This section used to say that "the vulnerability score is dominated by the entity fixed effects (historical patterns), not by current structural conditions", and that claim was rendered to users in the dashboard. It is the opposite of what the artifact says. Decomposing the prediction's variance:
 
 | Component | Share of prediction variance |
 |---|---|
@@ -463,10 +461,10 @@ The score was dominated by the structural variables, not by the entity effects. 
 
 | Variable | Adds to cross-sectional R² | β × SD (index points) | 95 % CI |
 |---|---|---|---|
-| `edu_share` | 0.656 of 0.690 on its own | **+10.03** | [+6.36, +13.70] |
-| `unemployment_rate` | +0.031 | **−2.69** | [−3.84, −1.53] |
-| `dependency_ratio` | +0.001 | −0.64 | [−2.44, +1.15] |
-| `population_growth_pct` | +0.001 | −0.56 | [−1.98, +0.85] |
+| `edu_share` | 0.658 of 0.692 on its own | **+10.94** | [+6.93, +14.95] |
+| `unemployment_rate` | +0.031 | **−2.93** | [−4.19, −1.67] |
+| `dependency_ratio` | +0.001 | −0.71 | [−2.67, +1.26] |
+| `population_growth_pct` | +0.001 | −0.59 | [−2.14, +0.95] |
 
 **Two of the four variables are not separately identified between kommuner**, and the reason is scale rather than collinearity: `dependency_ratio` has a cross-kommun SD of 0.116, so it barely varies between kommuner at all. Its VIF is 1.93 — collinearity is not the problem (§7.14).
 
@@ -495,13 +493,13 @@ No series in this project is deflated. That matters far less than it sounds, bec
 | FE panel | nominal growth, but `time_effects=True` | **none in the betas**: gamma_t absorbs whatever is common to all kommuner in a year, inflation included |
 | Skattekraft in kronor, on the trend chart | raw SEK per capita | **the only exposed surface** |
 
-The trend chart is therefore the one place a reader can be misled: the unweighted national mean rose from 162 909 kr in 2010 to 257 176 kr in 2027, **+58 %**, and a kommun whose real tax base was flat still shows a rising line. `SWEDISH_LABELS["explain_trend_text"]` states this beside the chart, and points the reader at the index chart above it, which is inflation-neutral.
+The trend chart is therefore the one place a reader can be misled: the unweighted national mean rose from 162 909 kr in 2010 to 257 176 kr in 2027, **+58 %**, and a kommun whose real tax base was flat still shows a rising line. `SWEDISH_LABELS["explain_trend_text"]` states this beside the chart, and points the reader at the index, which is inflation-neutral. The first page shows the two in separate tabs, with the index first.
 
 Deflating was considered and not done. It would require a fifth SCB source (KPI, PR0101), a base-year choice, and a deflator column through the panel, to change one chart out of roughly a dozen surfaces while complicating the four-variable framing the rest of the project rests on. Disclosure is the proportionate treatment; if a real series is ever wanted, add it as a second line on that chart rather than replacing the nominal one, because kronor as published are what a kommun's accounts actually show.
 
 An earlier version of this section warned that predicted 2025 growth carried an inflation component through its year-effect proxy. That prediction path was removed (13.4); the forecast that replaced it targets index drift and carries no price level at all.
 
-### 7.13 Unweighted cross-sectional statistics
+### 7.13 Two indexes: ours and SCB's
 
 The project's own statistics treat all 290 kommuner equally regardless of population size. Stockholm (~1 million) counts the same as Bjurholm (~2 400). This is the right frame for a ranking *of kommuner as fiscal entities*, and it is not the frame SCB uses.
 
@@ -510,15 +508,16 @@ The project's own statistics treat all 290 kommuner equally regardless of popula
 | | `relative_position` (ours) | `tax_base_index_riket` (SCB) |
 |---|---|---|
 | Denominator | unweighted mean of the 290 kommuner | population-weighted riksmedelvärde |
+| Used by | ranking, map, drift, the cross-sectional model, the decomposition and the forecast | shown beside ours for comparison, used in no model |
 | 2024 denominator | 230 660 SEK | 251 437 SEK |
 | 2026 denominator | 248 378 SEK | 270 969 SEK |
 | 2027 denominator | 257 176 SEK | see SCB, table SkatteKraft, region 00 |
 | Rounding | unrounded | whole percent |
-| Mean across the 290 kommuner | exactly 100 by construction | **91.7** |
+| Mean across the 290 kommuner | exactly 100 by construction | **91.7** (2024), **91.8** (2027) |
 
-Because the weighted denominator is the larger one, **our index exceeds SCB's for every single kommun-year** — mean +7.09 index points, minimum +4.52, maximum +17.79. Danderyd 2027 reads 211 on ours and 193 on SCB's. Neither is wrong; they answer different questions.
+Because the weighted denominator is the larger one, **our index exceeds SCB's for every single kommun-year** — mean +7.1 index points across all years and +8.2 in 2027, minimum +4.5, maximum +17.8. Danderyd 2027 reads 211 on ours and 193 on SCB's. Neither is wrong; they answer different questions.
 
-The two correlate at Pearson 0.9967 and Spearman 0.9911, so rankings barely differ — but a *level* quoted from one and compared to a level from the other is simply an error, and a reader who checks our figure against Regionfakta will find a discrepancy that has nothing to do with data quality. The dashboard therefore shows both, labels each with its denominator, states the offset in words, and plots all 290 kommuner against the 45° line so the systematic nature is visible rather than asserted.
+The two correlate at Pearson 0.997 and Spearman 0.991 across all years, and at 0.999 within 2027, so rankings barely differ — but a *level* quoted from one and compared to a level from the other is simply an error, and a reader who checks our figure against Regionfakta will find a discrepancy that has nothing to do with data quality. The dashboard therefore shows both, labels each with its denominator, states the offset in words, and plots all 290 kommuner against the 45° line so the systematic nature is visible rather than asserted.
 
 SCB's rounding is also too coarse to measure drift over short windows: a kommun can move a whole index point on rounding alone, which is why `relative_position` is unrounded and is the measure drift is computed from.
 
@@ -541,7 +540,7 @@ Those three within-design correlations reproduce the audit's figures to three de
 
 *Added 2026-09-07 (T4.1).*
 
-`edu_share` correlates **+0.810** with the tax base index and carries almost the whole cross-sectional fit: on its own it gives R² = 0.656 of a total 0.690. The decomposition therefore attributes most of a kommun's position to its education share.
+`edu_share` correlates **+0.811** with the index and carries almost the whole cross-sectional fit: on its own it gives R² = 0.658 of a total 0.692. The decomposition therefore attributes most of a kommun's position to its education share.
 
 That relationship is robust, and it is also close to mechanical. Taxable employment income and educational attainment are two measurements of substantially the same underlying thing — a local labour market's earning capacity. "Kommuner whose residents are more educated have a higher tax base" is a true and useful description. It is **not** a lever: a kommun cannot raise its tax base by raising its education share the way the bar chart's length might suggest, because the bar is largely restating the outcome in another unit.
 
@@ -555,10 +554,10 @@ The model is linear, and the top of the distribution is not. Two worked cases fr
 
 | | Gap from the mean | Education | Unemployment | Residual |
 |---|---|---|---|---|
-| Filipstad | −16.7 | −12.9 | −4.0 | **+0.1** |
-| Danderyd | +99.3 | +45.2 | +4.2 | **+49.9** |
+| Filipstad | −17.8 | −14.1 | −4.3 | **+0.6** |
+| Danderyd | +108.6 | +49.2 | +4.6 | **+54.8** |
 
-Filipstad is explained almost exactly. For Danderyd, **half the gap is unexplained** — tax base concentrates at the top far faster than education share rises. The attribution is trustworthy in the body of the distribution and weak in the tail, so a decomposition shown for one of the handful of richest kommuner must say so. The kommun page carries that note.
+Filipstad is explained almost exactly. For Danderyd, **half the gap is unexplained** — tax base concentrates at the top far faster than education share rises. The attribution is trustworthy in the body of the distribution and weak in the tail, so a decomposition shown for one of the handful of richest kommuner must say so. The first page does it in the heading of the section.
 
 ---
 
@@ -590,12 +589,12 @@ The snapshot can only be copied forward, never regenerated from source. Treat it
 
 ## 9. Interpretation Guide for Non-Econometricians
 
-This section is shown in the dashboard's Metod tab to help kommun-level users interpret results.
+The same explanations, shorter and in Swedish, stand in the dashboard: at each chart on the first page, and on *Så räknas det*.
 
 *Rewritten 2026-09-07 (T4.1). The previous text explained a ranking that no longer exists and a prediction that had never been scored.*
 
 **Where does my kommun stand?**
-On an index where the unweighted average of all 290 kommuner is 100. Below 100 means a smaller tax base per inhabitant than the typical kommun. SCB publishes its own index with a population-weighted denominator, which runs about 7 points lower for every kommun; both are shown, and a number from one should never be compared with a number from the other (§7.13).
+On an index where the unweighted average of all 290 kommuner is 100. Below 100 means a smaller tax base per inhabitant than the typical kommun. SCB publishes its own index with a population-weighted denominator, which runs about 8 points lower on average and lower for every kommun; both are shown, and a number from one should never be compared with a number from the other (§7.13).
 
 **Which way is my kommun moving?**
 Förflyttning is the change in that index over five or ten years, measured in index points. It is a statement about position *relative to the country*, not about the tax base shrinking: a kommun can grow in kronor every year and still fall on the index if others grow faster. One-year movement is mostly rounding and noise, which is why it is not shown.
@@ -604,15 +603,15 @@ Förflyttning is the change in that index over five or ten years, measured in in
 Because the underlying fact barely changes. The correlation between one year's ordering and the next is 0.99, and 0.93 over ten years. 98 % of the variation in relative position is *between* kommuner rather than within them over time. That stability is the most reliable thing this project can tell you, and it is why the dashboard leads with position rather than with a forecast.
 
 **What does the decomposition tell me?**
-How far your kommun sits from the national average, split across the variables that can be told apart between kommuner. Only two can: education share and open unemployment. Dependency ratio and population growth are in the model as controls, but between kommuner their effect cannot be distinguished from zero, so they are shown as numbers rather than bars — a bar would claim a precision that is not there (§7.14).
+How far your kommun sits from the average kommun, split across the variables that can be told apart between kommuner. Only two can: education share and open unemployment. Dependency ratio and population growth are in the model as controls, but between kommuner their effect cannot be distinguished from zero, so they are shown as numbers rather than bars — a bar would claim a precision that is not there (§7.14).
 
 **Is the education bar something we can act on?**
 Not directly. Education share correlates +0.81 with the tax base, and the two are close to measurements of the same underlying thing. It is a strong description of why kommuner differ; it is not a lever whose length tells you how much tax base a training programme would buy (§7.15).
 
 **Can I trust the forecast?**
-It has been scored, which the previous one never was. Over seven origin years it achieves a rank correlation of 0.33 with what actually happened five years later, beating both "guess the average" and "assume the trend continues". That is real but modest: the ordering between kommuner stays largely unpredictable, and the published interval is wide for that reason. The dashboard shows the track record permanently, so if it degrades you will see it.
+It has been scored, which the previous one never was. Over eight origin years it achieves a rank correlation of 0.31 with what actually happened five years later, beating both "guess the average" and "assume the trend continues". That is real but modest: the ordering between kommuner stays largely unpredictable, and the published interval is wide for that reason. The dashboard shows the track record permanently, so if it degrades you will see it.
 
-**What is the panel model at the bottom of the start page for?**
+**What is the panel model on *Så räknas det* for?**
 A different question: within a single kommun over time, how do its structural conditions move with its tax base growth? That is worth knowing, and it cannot rank kommuner — the ranking comes from the cross-sectional model instead (§2.7).
 
 ---
@@ -668,10 +667,10 @@ All fetcher verification checks follow a consistent severity policy:
 `pipeline.py` runs locally, never on Streamlit Cloud, and every artifact in `artifacts/` is committed to git. The deployed dashboard therefore reads whatever artifact files are on the branch — it does not regenerate them. Three consequences that are easy to miss:
 
 1. **Committing a changed artifact changes the live site immediately.** There is no build step between the parquet and the user.
-2. **Changing an artifact's *schema* breaks the live site**, because the pages hardcode column names. `pages/02_Kommunjamforelse.py` names its five decomposition columns literally, and `app.py` reads the `main` coefficient spec by name. A renamed or dropped column surfaces as a crash or, worse, a silently mislabelled chart.
-3. **Artifact and UI changes must therefore land together, or the artifact must be additive.** When a model change is being staged over several commits, write the new result to a *new* file (`*_cross.parquet`) and leave the existing one untouched until the UI cuts over in one deliberate change. This is why `coefficients_cross.parquet` and `decomposition_cross.parquet` exist alongside their predecessors rather than replacing them.
+2. **Changing an artifact's *schema* breaks the live site**, because the pages name columns literally: `app.py` reads the decomposition columns, `pages/01_Riksoversikt.py` those of the ranking and `pages/03_Metod.py` the coefficient tables. A renamed or dropped column surfaces as a crash or, worse, a silently mislabelled chart.
+3. **Artifact and UI changes must therefore land together, or the artifact must be additive.** When a model change is being staged over several commits, write the new result to a *new* file (`*_cross.parquet`) and leave the existing one untouched until the UI cuts over in one deliberate change. That is how `coefficients_cross.parquet` and `decomposition_cross.parquet` came to have their own files.
 
-The same rule applies to `data/processed/panel.parquet`: adding the ragged 2025–2026 rows was safe only because every page filters to `year == 2024` explicitly rather than taking `max(year)`.
+The same rule applies to `data/processed/panel.parquet`: the ragged rows after 2024 are safe only because every page asks `src/provenance.py` for the year it needs. `analysis_year()` is the last year with all variables, `panel_max_year()` the last year with skattekraft.
 
 ---
 
@@ -837,7 +836,7 @@ reaches 2027, population and education 2025, unemployment 2024. Holding the
 panel balanced would mean truncating everything to 2024 and discarding the
 newest skattekraft.
 
-**Resolution:** anchored on skattekraft and left ragged, 290 x 17 = 4 930 rows,
+**Resolution:** anchored on skattekraft and left ragged, 290 x 18 = 5 220 rows,
 with shorter sources null where they do not reach. All 290 kommuner appear in
 every year; the raggedness is across variables only. The estimation sample is
 unchanged, because `PanelOLS` drops incomplete cases and still fits on
@@ -872,7 +871,7 @@ model, not of the measurement.
 
 **The diagnosis was an estimand mismatch, not a bug.** The model was correctly
 estimated; it answered a different question from the one the dashboard asked.
-**98.2 % of the variation in relative position is between kommuner**, and
+**98 % of the variation in relative position is between kommuner**, and
 entity fixed effects absorb exactly that variation, so a two-way FE
 specification was structurally incapable of ranking kommuner however well it
 was fitted. Year-demeaned persistence of the growth rate is about -0.05, so the
@@ -885,7 +884,7 @@ one-year target was not recoverable either.
    year and 0.93 at ten — the most reliable thing the project can say, and it
    was absent from the dashboard entirely.
 2. **A cross-sectional estimator for the ranking.** Same four variables, no
-   entity effects, R2 = 0.690-0.723 across 2021-2024. Two of the four are not
+   entity effects, R2 = 0.692-0.722 across 2021-2024. Two of the four are not
    separately identified between kommuner and are reported as controls rather
    than drawn as bars; the judgement is a boolean in the artifact, not a rule
    someone has to remember.
@@ -896,8 +895,9 @@ one-year target was not recoverable either.
    Five-year drift rather than one-year growth; a rolling-origin backtest
    written *before* the forecaster; two mandatory benchmarks; intervals from the
    backtest's own errors; and a gate in code that writes nothing when
-   out-of-sample Spearman falls below 0.25. Measured **+0.329**, beating both
-   benchmarks, intervals calibrated at 81 % against a nominal 80 %.
+   out-of-sample Spearman falls below 0.25. Measured **+0.312** over eight
+   origins with the 2027 figures (+0.329 over seven when it was built), beating
+   both benchmarks, intervals calibrated at 82 % against a nominal 80 %.
 
 **Two thresholds in the remediation plan itself proved arithmetically
 impossible** and were corrected in place rather than quietly met: T2.2's "mean
@@ -921,9 +921,15 @@ longer exists in any part.
 the retired forecast scored against those frozen numbers, so the claim the app
 makes about its own history cannot drift from the record.
 
----
+### 13.6 The first page is the kommun page, and there is one index
 
-**End of METHODOLOGY.md**
+*Added 2026-12-29.*
+
+**What changed.** The dashboard opens on a kommun instead of on the method. `app.py` is the kommun page, *Din kommun*. The old start page became `pages/03_Metod.py`, *Så räknas det*. `pages/02_Kommunjamforelse.py` only forwards old addresses to the first page. *Riksöversikt* keeps its place and its content. The sidebar is gone, and its filter stands on the page it filters.
+
+**Why.** Most visitors have one question, where their own kommun stands. The old order answered it on the third page.
+
+**One index.** The model, the decomposition, the ranking, the map and the first page all use `relative_position` (§4.1, §7.13). SCB's index is shown for comparison and is used in no model.
 
 ---
 
@@ -966,3 +972,7 @@ The raw link is clear. The adjusted one cannot be told from zero, which agrees w
 **Kept apart on purpose.** The variables of the headline model were not changed. Replacing the dependency ratio by the share aged 65 and over changes nothing that could be attributed, and would break the comparison with earlier versions.
 
 **Claims that were tried and left out.** Pension as a share of final salary, political measures and staffing needs. They come from other sources than this panel and would have to be kept up to date by hand.
+
+---
+
+**End of METHODOLOGY.md**
