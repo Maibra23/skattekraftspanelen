@@ -2,7 +2,7 @@
 
 Defines CHART_PALETTE (8-color sequence) and get_chart_layout(title, height,
 xaxis_title, yaxis_title, showlegend) which returns a Plotly Layout dict
-conforming to the design system: Source Sans 3 12 px base font, white plot
+conforming to the design system: Epilogue 12 px base font, white plot
 background, navy (#0B1F3F) hover background, gridlines #E5E7EB, and no
 Plotly branding.  All axis label strings should be passed in from
 SWEDISH_LABELS by the calling page.
@@ -24,7 +24,7 @@ def get_chart_layout(
 ) -> dict:
     """Return a Plotly layout dict conforming to the Skattekraftspanelen design system.
 
-    Uses Source Sans 3 as the base font, white plot background, navy hover
+    Uses Epilogue as the base font, white plot background, navy hover
     background, dotted Y gridlines, and no Plotly branding (logo, mode bar).
 
     Args:
@@ -40,13 +40,13 @@ def get_chart_layout(
     return {
         "title": {
             "text": title,
-            "font": {"family": "Source Sans 3, sans-serif", "size": 15, "color": COLORS["text_primary"]},
+            "font": {"family": "Epilogue, sans-serif", "size": 15, "color": COLORS["text_primary"]},
             "x": 0,
             "xanchor": "left",
         },
         "height": height,
         "font": {
-            "family": "Source Sans 3, sans-serif",
+            "family": "Epilogue, sans-serif",
             "size": 12,
             "color": COLORS["text_primary"],
         },
@@ -79,7 +79,7 @@ def get_chart_layout(
         "hoverlabel": {
             "bgcolor": COLORS["primary"],
             "font_size": 12,
-            "font_family": "Source Sans 3, sans-serif",
+            "font_family": "Epilogue, sans-serif",
             "font_color": "#FFFFFF",
         },
         "showlegend": showlegend,

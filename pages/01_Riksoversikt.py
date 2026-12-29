@@ -48,7 +48,6 @@ from src.ui.components import (  # noqa: E402
     card_header,
     footer_note,
     kpi_card,
-    page_title,
     render_kpi_row,
 )
 from src.ui.css import COLORS, inject_css  # noqa: E402
@@ -62,14 +61,16 @@ from src.ui.labels import (  # noqa: E402
     format_interval,
     format_pct,
 )
-from src.ui.sidebar import render_sidebar  # noqa: E402
+from src.ui.answer import inject_answer_css  # noqa: E402
+from src.ui.topbar import render_band_filter, render_top  # noqa: E402
 
 # ---------------------------------------------------------------------------
-# Inject CSS and render sidebar
+# Styles and page head
 # ---------------------------------------------------------------------------
 
 inject_css()
-sidebar_state = render_sidebar("national")
+inject_answer_css()
+render_top("national", SWEDISH_LABELS["title_national"], f'{SWEDISH_LABELS["subtitle_national"]} till {panel_max_year()}.')
 
 # ---------------------------------------------------------------------------
 # Data loading
@@ -143,19 +144,6 @@ if (_ARTIFACTS_DIR / "position.parquet").exists():
     ).strftime("%Y-%m-%d")
 
 # ---------------------------------------------------------------------------
-# Section 1: Page title
-# ---------------------------------------------------------------------------
-
-st.html(
-    page_title(
-        eyebrow=SWEDISH_LABELS["eyebrow_national"],
-        title=SWEDISH_LABELS["title_national"],
-        subtitle=SWEDISH_LABELS["subtitle_national"],
-        year=_POSITION_YEAR,
-    )
-)
-
-# ---------------------------------------------------------------------------
 # Section 2: KPI row — spread, movers, fit
 # ---------------------------------------------------------------------------
 
@@ -223,13 +211,13 @@ st.html(
 )
 
 # ---------------------------------------------------------------------------
-# Sidebar filter: position bands
+# Filter: position bands
 # ---------------------------------------------------------------------------
 
 _BAND_BY_LABEL = {band.label: band for band in POSITION_BANDS}
 _selected_bands = {
     _BAND_BY_LABEL[label].key
-    for label in sidebar_state["selected_bands"]
+    for label in render_band_filter()
     if label in _BAND_BY_LABEL
 }
 

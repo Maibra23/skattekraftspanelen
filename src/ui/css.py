@@ -2,7 +2,7 @@
 
 Defines the COLORS dict (primary navy, accent gold, risk-level colors, and
 neutral palette), the DIVERGING_SCALE, POSITION_SCALE and CHART_PALETTE
-lists, and GLOBAL_CSS which imports Source Sans 3 and IBM Plex Mono from
+lists, and GLOBAL_CSS which imports Epilogue and IBM Plex Mono, served from
 Google Fonts and applies the design system layout rules.  The inject_css()
 function injects GLOBAL_CSS via st.html().
 
@@ -17,21 +17,21 @@ import streamlit as st
 # ---------------------------------------------------------------------------
 
 COLORS = {
-    "primary": "#0B1F3F",  # Navy — sidebar, KPI bars, hero
-    "primary_light": "#1B2A4A",  # Lighter navy — hero gradient mid
-    "secondary": "#4A6FA5",  # Blue — chart series 1
-    "accent": "#C4A35A",  # Gold — eyebrows, brand bar, active
+    "primary": "#17181A",  # Ink
+    "primary_light": "#3A3C40",  # Ink for running text
+    "secondary": "#0F766E",  # Teal, the one accent
+    "accent": "#0F766E",  # Same teal, a second name used by older rules
     "low_risk": "#2E7D5B",  # Green — låg risk
     "medium_risk": "#D4A03C",  # Amber — medel risk
     "high_risk": "#B94A48",  # Red — hög risk
-    "bg": "#F7F8FA",
-    "card_bg": "#FFFFFF",
-    "text_primary": "#1A1A2E",
-    "text_secondary": "#6B7280",
-    "text_tertiary": "#9CA3AF",
-    "border": "#EEF0F3",
-    "grid": "#E5E7EB",
-    "hover": "#F9FAFB",
+    "bg": "#F6F6F3",
+    "card_bg": "#FEFEFC",
+    "text_primary": "#17181A",
+    "text_secondary": "#3A3C40",
+    "text_tertiary": "#5C5F64",
+    "border": "#DEDED9",
+    "grid": "#DEDED9",
+    "hover": "#F6F6F3",
     # Sign encoding for bars and deltas.  Named for what they mean rather than
     # for risk: after the cutover the charts show contributions and effects,
     # not risk classes.  Endpoints of DIVERGING_SCALE.
@@ -102,8 +102,6 @@ CHART_PALETTE = [
 # ---------------------------------------------------------------------------
 
 GLOBAL_CSS = """
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@300;400;600;700&display=swap');
-
 :root {
     --color-primary: %(primary)s;
     --color-primary-light: %(primary_light)s;
@@ -120,7 +118,7 @@ GLOBAL_CSS = """
     --color-border: %(border)s;
     --color-grid: %(grid)s;
     --color-hover: %(hover)s;
-    --font-sans: 'Source Sans 3', sans-serif;
+    --font-sans: 'Epilogue', sans-serif;
     --font-mono: 'IBM Plex Mono', monospace;
 }
 
@@ -133,109 +131,16 @@ div[data-testid="stToolbar"] {display: none;}
 
 /* ---- Hide auto-generated sidebar page navigation ---- */
 div[data-testid="stSidebarNav"] {display: none !important;}
-section[data-testid="stSidebar"] > div > div > div > ul {display: none !important;}
-section[data-testid="stSidebar"] nav {display: none !important;}
-
 /* ---- Base layout ---- */
 .main .block-container {
     padding: 32px 40px !important;
     max-width: 1480px !important;
 }
 
-section[data-testid="stSidebar"] {
-    background-color: var(--color-primary) !important;
-}
-
-/* Desktop only: lock sidebar open and hide its toggle */
-@media (min-width: 769px) {
-    section[data-testid="stSidebar"] {
-        width: 260px !important;
-        min-width: 260px !important;
-        max-width: 260px !important;
-        transform: none !important;
-        transition: none !important;
-    }
-
-    button[data-testid="stSidebarCollapse"],
-    button[data-testid="baseButton-headerNoPadding"],
-    section[data-testid="stSidebar"] button[kind="headerNoPadding"],
-    div[data-testid="collapsedControl"] {
-        display: none !important;
-    }
-
-    section[data-testid="stSidebar"][aria-expanded="false"] {
-        display: block !important;
-        width: 260px !important;
-        min-width: 260px !important;
-        margin-left: 0 !important;
-        transform: none !important;
-    }
-}
-
-section[data-testid="stSidebar"] .block-container {
-    padding-top: 0 !important;
-}
-
-/* Force all sidebar text to be light on navy background */
-section[data-testid="stSidebar"],
-section[data-testid="stSidebar"] * {
-    color: rgba(255, 255, 255, 0.65) !important;
-}
-
-section[data-testid="stSidebar"] .shai-brand-mark {
-    color: var(--color-accent) !important;
-}
-
-section[data-testid="stSidebar"] .shai-brand-title {
-    color: #FFFFFF !important;
-}
-
-section[data-testid="stSidebar"] .shai-sidebar-nav a.active {
-    color: var(--color-primary) !important;
-}
-
 /* ---- Typography ---- */
 html, body, [class*="css"] {
     font-family: var(--font-sans) !important;
     color: var(--color-text-primary);
-}
-
-/* ---- Hero block ---- */
-.shai-hero {
-    background: linear-gradient(135deg, var(--color-primary) 0%%, var(--color-primary-light) 100%%);
-    border-left: 4px solid var(--color-accent);
-    border-radius: 4px;
-    padding: 36px 40px;
-    margin-bottom: 24px;
-    color: #FFFFFF;
-}
-
-.shai-hero .shai-eyebrow {
-    font-family: var(--font-sans);
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--color-accent);
-    margin-bottom: 8px;
-}
-
-.shai-hero h1 {
-    font-family: var(--font-sans);
-    font-size: clamp(24px, 3vw, 36px);
-    font-weight: 700;
-    color: #FFFFFF;
-    margin: 0 0 12px 0;
-    line-height: 1.2;
-}
-
-.shai-hero .shai-lead {
-    font-family: var(--font-sans);
-    font-size: 15px;
-    font-weight: 300;
-    color: rgba(255, 255, 255, 0.85);
-    line-height: 1.6;
-    max-width: 720px;
 }
 
 /* ---- Data vintage strip ---- */
@@ -247,44 +152,6 @@ html, body, [class*="css"] {
     color: var(--color-text-tertiary);
     letter-spacing: 0.2px;
     margin: 4px 0 12px 0;
-}
-
-/* ---- Page title block ---- */
-.shai-page-title {
-    margin-bottom: 24px;
-}
-
-.shai-page-title .shai-eyebrow {
-    font-family: var(--font-sans);
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--color-accent);
-    margin-bottom: 4px;
-}
-
-.shai-page-title h1 {
-    font-family: var(--font-sans);
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--color-text-primary);
-    margin: 0 0 4px 0;
-}
-
-.shai-page-title .shai-subtitle {
-    font-family: var(--font-sans);
-    font-size: 14px;
-    color: var(--color-text-secondary);
-}
-
-.shai-page-title .shai-year {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--color-accent);
-    float: right;
-    margin-top: -38px;
 }
 
 /* ---- KPI card ---- */
@@ -477,32 +344,6 @@ html, body, [class*="css"] {
     right: 0;
 }
 
-/* ---- Risk pill ---- */
-.shai-pill {
-    display: inline-block;
-    font-family: var(--font-sans);
-    font-size: 11px;
-    font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 12px;
-    text-transform: capitalize;
-}
-
-.shai-pill.risk-lag {
-    background: rgba(46, 125, 91, 0.12);
-    color: var(--color-low-risk);
-}
-
-.shai-pill.risk-medel {
-    background: rgba(212, 160, 60, 0.12);
-    color: var(--color-medium-risk);
-}
-
-.shai-pill.risk-hog {
-    background: rgba(185, 74, 72, 0.12);
-    color: var(--color-high-risk);
-}
-
 /* ---- Stat strip ---- */
 .shai-stat-strip {
     display: flex;
@@ -671,123 +512,6 @@ div[data-testid="stDataFrame"] td {
     font-size: 12px !important;
 }
 
-/* ---- Sidebar styling ---- */
-.shai-sidebar-brand {
-    padding: 20px 16px 16px 16px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    margin-bottom: 16px;
-}
-
-.shai-sidebar-brand .shai-brand-bar {
-    width: 32px;
-    height: 3px;
-    background: var(--color-accent);
-    margin-bottom: 12px;
-}
-
-.shai-sidebar-brand .shai-brand-mark {
-    font-family: var(--font-mono);
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--color-accent);
-    letter-spacing: 2px;
-}
-
-.shai-sidebar-brand .shai-brand-title {
-    font-family: var(--font-sans);
-    font-size: 16px;
-    font-weight: 700;
-    color: #FFFFFF;
-    margin-top: 4px;
-}
-
-.shai-sidebar-brand .shai-brand-sub {
-    font-family: var(--font-sans);
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.5);
-}
-
-.shai-sidebar-nav a {
-    display: block;
-    font-family: var(--font-sans);
-    font-size: 13px;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.65);
-    padding: 8px 16px;
-    text-decoration: none;
-    border-radius: 4px;
-    margin-bottom: 2px;
-    transition: all 0.15s;
-}
-
-.shai-sidebar-nav a:hover {
-    color: #FFFFFF;
-    background: rgba(255, 255, 255, 0.06);
-}
-
-.shai-sidebar-nav a.active {
-    color: var(--color-primary);
-    background: var(--color-accent);
-}
-
-.shai-sidebar-section-label {
-    font-family: var(--font-sans);
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: rgba(255, 255, 255, 0.35);
-    padding: 12px 16px 6px 16px;
-}
-
-.shai-sidebar-footer {
-    padding: 16px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    margin-top: 16px;
-}
-
-.shai-sidebar-footer p {
-    font-family: var(--font-sans);
-    font-size: 10px;
-    color: rgba(255, 255, 255, 0.35);
-    margin: 0 0 4px 0;
-    line-height: 1.5;
-}
-
-.shai-sidebar-footer .shai-footer-version {
-    font-family: var(--font-mono);
-    font-size: 9px;
-    color: rgba(255, 255, 255, 0.25);
-    background: rgba(255, 255, 255, 0.05);
-    padding: 2px 6px;
-    border-radius: 3px;
-}
-
-/* ---- Risk legend ---- */
-.shai-risk-legend {
-    padding: 8px 16px;
-}
-
-.shai-risk-legend-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 3px 0;
-}
-
-.shai-risk-legend-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%%;
-    flex-shrink: 0;
-}
-
-.shai-risk-legend-label {
-    font-family: var(--font-sans);
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.6);
-}
-
 /* ---- Coefficient bars ---- */
 .shai-coef-bar-container {
     margin: 6px 0;
@@ -805,55 +529,6 @@ div[data-testid="stDataFrame"] td {
     font-size: 11px;
     color: var(--color-text-secondary);
     margin-top: 2px;
-}
-
-/* ---- Sidebar pills (st.pills risk filter) ---- */
-section[data-testid="stSidebar"] div[data-testid="stButtonGroup"] button {
-    font-family: var(--font-mono) !important;
-    font-size: 11px !important;
-    font-weight: 500 !important;
-    color: rgba(255, 255, 255, 0.65) !important;
-    background: transparent !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    border-radius: 4px !important;
-    padding: 4px 10px !important;
-    transition: all 0.15s;
-}
-
-section[data-testid="stSidebar"] div[data-testid="stButtonGroup"] button:hover {
-    color: #FFFFFF !important;
-    background: rgba(255, 255, 255, 0.06) !important;
-    border-color: rgba(255, 255, 255, 0.2) !important;
-}
-
-section[data-testid="stSidebar"] div[data-testid="stButtonGroup"] button[data-testid="stBaseButton-pillsActive"] {
-    color: var(--color-primary) !important;
-    background: var(--color-accent) !important;
-    border-color: var(--color-accent) !important;
-    font-weight: 500 !important;
-}
-
-/* ---- Sidebar st.page_link styling ---- */
-section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] {
-    font-family: var(--font-sans) !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    color: rgba(255, 255, 255, 0.65) !important;
-    padding: 8px 16px !important;
-    border-radius: 4px !important;
-    text-decoration: none !important;
-    transition: all 0.15s;
-}
-
-section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"]:hover {
-    color: #FFFFFF !important;
-    background: rgba(255, 255, 255, 0.06) !important;
-}
-
-/* ---- Sidebar label colors ---- */
-section[data-testid="stSidebar"] label,
-section[data-testid="stSidebar"] .stSelectbox label {
-    color: rgba(255, 255, 255, 0.5) !important;
 }
 
 /* ---- Download button styling ---- */
@@ -924,9 +599,6 @@ a[data-testid="stLinkButton"] {
     .shai-kpi .shai-kpi-value {
         font-size: 26px !important;
     }
-    .shai-hero {
-        padding: 24px 28px;
-    }
     .shai-pipeline-step {
         min-width: 100px;
         padding: 10px 14px;
@@ -935,37 +607,6 @@ a[data-testid="stLinkButton"] {
 
 /* ---- Mobile (≤ 768px) ---- */
 @media (max-width: 768px) {
-    /* Restore Streamlit native sidebar slide-in overlay */
-    section[data-testid="stSidebar"] {
-        width: 260px !important;
-        min-width: 260px !important;
-        max-width: 260px !important;
-        position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        height: 100vh !important;
-        z-index: 999 !important;
-        transform: translateX(-260px) !important;
-        transition: transform 0.3s ease !important;
-    }
-    section[data-testid="stSidebar"][aria-expanded="true"] {
-        transform: translateX(0) !important;
-    }
-
-    /* Collapsed: slide off-screen — overrides the global [aria-expanded=false] rule */
-    section[data-testid="stSidebar"][aria-expanded="false"] {
-        transform: translateX(-260px) !important;
-        overflow: hidden !important;
-    }
-
-    /* Show sidebar toggle button on mobile */
-    button[data-testid="stSidebarCollapse"],
-    button[data-testid="baseButton-headerNoPadding"],
-    section[data-testid="stSidebar"] button[kind="headerNoPadding"],
-    div[data-testid="collapsedControl"] {
-        display: flex !important;
-    }
-
     /* Full-width main content */
     .main .block-container {
         padding: 16px 14px !important;
@@ -990,18 +631,6 @@ a[data-testid="stLinkButton"] {
         padding: 12px 14px;
     }
 
-    /* Year badge: stop floating, go below subtitle */
-    .shai-page-title .shai-year {
-        float: none !important;
-        display: block !important;
-        margin-top: 4px !important;
-    }
-
-    /* Tighter hero */
-    .shai-hero {
-        padding: 18px 16px;
-    }
-
     /* Stat strip: wrap 2×2 */
     .shai-stat-strip {
         flex-wrap: wrap !important;
@@ -1017,17 +646,6 @@ a[data-testid="stLinkButton"] {
         padding: 8px 10px !important;
     }
 
-    /* Dim overlay behind open sidebar */
-    section[data-testid="stSidebar"][aria-expanded="true"]::after {
-        content: '';
-        position: fixed;
-        top: 0;
-        left: 260px;
-        right: 0;
-        bottom: 0;
-        background: rgba(0, 0, 0, 0.4);
-        z-index: -1;
-    }
 }
 """ % COLORS
 

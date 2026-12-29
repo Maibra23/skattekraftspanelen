@@ -29,6 +29,70 @@ SWEDISH_LABELS = {
     "nav_national": "Riksöversikt",
     "nav_kommun": "Kommunjämförelse",
 
+    # ------------------------------------------------------------------
+    # Kommunbladet: one search field that answers with a sentence
+    # ------------------------------------------------------------------
+    "nav_answer": "Din kommun",
+    "nav_method": "Så räknas det",
+    "answer_search": "Sök kommun",
+    "answer_filter": "Avgränsa listan",
+    "answer_headline": "{kommun} ligger på plats {rank} av {total}.",
+    "answer_lead_same": (
+        "Skattekraften är {kr} per invånare. Det är ungefär som i den "
+        "genomsnittliga kommunen."
+    ),
+    "answer_lead_over": (
+        "Skattekraften är {kr} per invånare. Det är {pct} procent över "
+        "den genomsnittliga kommunen."
+    ),
+    "answer_lead_under": (
+        "Skattekraften är {kr} per invånare. Det är {pct} procent under "
+        "den genomsnittliga kommunen."
+    ),
+    "answer_strip_aria": "{kommun} ligger på {value} på en skala från {low} till {high}",
+    "answer_trend_same": "Läget är nästan detsamma som för fem år sedan",
+    "answer_trend_up": "Kommunen har stärkts sedan {since}",
+    "answer_trend_down": "Kommunen har försvagats sedan {since}",
+    "answer_trend_text": (
+        "Förändringen är {d5} enheter på fem år och {d10} på tio år. Skalan i "
+        "diagrammet är inzoomad."
+    ),
+    "answer_tab_index": "Läge",
+    "answer_tab_kronor": "Kronor",
+    "answer_terms": "Begrepp",
+    "answer_why_partial": "Modellen förklarar bara en del av läget",
+    "answer_why_top": "{driver} väger tyngst",
+    "answer_why_text": (
+        "Avståndet till genomsnittet, uppdelat på det som modellen kan skilja "
+        "ut. Mätt i SCB:s index för {year}."
+    ),
+    "answer_why_sum": "Summa",
+    "answer_peers": "Fem kommuner på samma nivå",
+    "answer_peer_row": "{lan}, {drift} sedan {since}",
+    "answer_peers_table": "Visa tabellen",
+    "answer_forecast_unsure": "Riktningen till {target} är osäker",
+    "answer_forecast_up": "Läget väntas stärkas till {target}",
+    "answer_forecast_down": "Läget väntas försvagas till {target}",
+    "answer_forecast_text": (
+        "Prognosen är {value} enheter från {origin}. Prognosintervallet på "
+        "{coverage} procent går från {interval}."
+    ),
+    "answer_forecast_flat": "Oförändrat läge",
+    "answer_forecast_falls": "Försvagas",
+    "answer_forecast_rises": "Stärks",
+    "answer_county": "Plats {rank} av {total} i {lan}",
+    "answer_county_only": "Ensam kommun i {lan}",
+    "answer_county_text": "{above} av {total} kommuner i länet når upp till 100.",
+    "answer_facts": "Kommunen i siffror",
+    "fact_population": "Invånare {year}",
+    "fact_kronor": "Skattekraft per invånare {year}",
+    "answer_footer_title": "100 betyder den genomsnittliga kommunen, inte landet som helhet.",
+    "answer_footer_text": (
+        "Varje kommun väger lika i jämförelsen, stor som liten. Därför ligger "
+        "{below} av {total} under 100. Källa är SCB, med uppgifter till och med "
+        "{position_year} för skattekraften och {analysis_year} för modellen."
+    ),
+
     # Page eyebrows and titles
     "eyebrow_landing": "SKATTEKRAFT I SVERIGES KOMMUNER",
     "eyebrow_national": "NATIONELL VY",
@@ -279,7 +343,7 @@ SWEDISH_LABELS = {
         "Skalan vänder vid 100, alltså vid riksgenomsnittet: grönt betyder "
         "att kommunen ligger över riket, lila att den ligger under, och den "
         "ljusa mitten att den ligger nära. Färgen byter också vid 90 och 110, "
-        "samma gränser som filtret i sidopanelen. Att ligga under riket är "
+        "samma gränser som filtret ovanför. Att ligga under riket är "
         "ett läge, inte ett omdöme: måttet säger var kommunen står, inte om "
         "den är illa ställd. Skalan är beskuren vid 80 och 130, eftersom "
         "mediankommunen ligger på 97 och den högsta på 208. En obeskuren "
@@ -763,7 +827,7 @@ SWEDISH_LABELS = {
         "**Kommunjämförelse** tar en kommun i taget: dess position över tid, "
         "vad som förklarar läget, och vilka kommuner som liknar den."
         "\n\n"
-        "Filtret **Position mot riket** i sidopanelen begränsar vyn till ett "
+        "Filtret **Position mot riket** ovanför kartan begränsar vyn till ett "
         "indexintervall: under 90, 90 till 110, eller över 110. Det är ett "
         "observerat läge, inte en prognos, så antalet kommuner i varje band "
         "ändras när verkligheten gör det."
@@ -1059,6 +1123,15 @@ def format_index(value: float) -> str:
         Formatted string like '208'.
     """
     return f"{value:.{DISPLAY_DECIMALS['index']}f}"
+
+def format_index_fine(value: float) -> str:
+    """Format a position index with one decimal.
+
+    Whole numbers hide the difference between neighbours: five kommuner around
+    the middle all read 101. Used where kommuner are compared one by one.
+    """
+    return f"{value:.1f}".replace(".", ",")
+
 
 def format_effect(value: float) -> str:
     """Format an effect per standard deviation, signed.

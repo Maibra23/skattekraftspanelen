@@ -68,7 +68,7 @@ from src.ui.choropleth import (
 )
 from src.ui.css import DIVERGING_SCALE, POSITION_SCALE
 from src.ui.labels import POSITION_BANDS
-from src.ui.sidebar import _BAND_LEGEND
+from src.ui.topbar import _BAND_LEGEND
 
 
 def _hue_degrees(hex_color: str) -> float:

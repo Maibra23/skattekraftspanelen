@@ -39,7 +39,8 @@ def _page(path: str) -> AppTest:
 
 @pytest.fixture(scope="module")
 def landing() -> AppTest:
-    return _landing()
+    """The method page. Its content used to be the landing page."""
+    return _page("pages/03_Metod.py")
 
 
 @pytest.fixture(scope="module")
@@ -49,7 +50,8 @@ def riks() -> AppTest:
 
 @pytest.fixture(scope="module")
 def kommun() -> AppTest:
-    return _page(_PAGES[1])
+    """The first page. The old address only forwards to it."""
+    return _landing()
 
 
 def test_landing_runs_without_exception(landing):

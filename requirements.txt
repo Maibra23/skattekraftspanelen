@@ -21,7 +21,7 @@
 requests>=2.31.0
 pandas>=2.0.0
 pyarrow>=14.0.0
-streamlit==1.55.0
+streamlit==1.68.0
 plotly>=5.0.0
 folium>=0.14.0
 branca>=0.7.0

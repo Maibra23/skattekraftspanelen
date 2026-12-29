@@ -404,7 +404,7 @@ def render_choropleth(
                 "border: 1px solid #ccc; "
                 "border-radius: 4px; "
                 "padding: 8px 12px; "
-                "font-family: Source Sans 3, sans-serif; "
+                "font-family: Epilogue, sans-serif; "
                 "font-size: 12px; "
                 "color: #1A1A2E; "
                 "box-shadow: 0 2px 6px rgba(0,0,0,0.15);"
@@ -533,7 +533,7 @@ def _build_responsive_legend(layer: MapLayer) -> str:
             border-radius: 4px;
             padding: 6px 10px;
             box-shadow: 0 1px 4px rgba(0,0,0,0.15);
-            font-family: Source Sans 3, system-ui, sans-serif;
+            font-family: Epilogue, system-ui, sans-serif;
             font-size: 10px;
             max-width: 100%;
             box-sizing: border-box;

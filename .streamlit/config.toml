@@ -1,12 +1,28 @@
 [theme]
-primaryColor = "#C4A35A"
-backgroundColor = "#F7F8FA"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#1A1A2E"
-font = "Source Sans 3, sans-serif"
+primaryColor = "#0F766E"
+backgroundColor = "#FEFEFC"
+secondaryBackgroundColor = "#F6F6F3"
+textColor = "#17181A"
+linkColor = "#0F766E"
+borderColor = "#DEDED9"
+baseRadius = "0.6rem"
+font = "Epilogue, sans-serif"
+headingFont = "Epilogue, sans-serif"
+codeFont = "'IBM Plex Mono', monospace"
+
+[[theme.fontFaces]]
+family = "Epilogue"
+url = "app/static/fonts/epilogue-latin-wght-normal.woff2"
+weight = "100 900"
+
+[[theme.fontFaces]]
+family = "IBM Plex Mono"
+url = "app/static/fonts/ibm-plex-mono-latin-500-normal.woff2"
+weight = 500
 
 [client]
 showSidebarNavigation = false
 
 [server]
 headless = true
+enableStaticServing = true

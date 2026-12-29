@@ -1,20 +1,9 @@
-"""Streamlit entry point, Landing page (Startsida).
+"""Kommunbladet, the first page: search a kommun and read the answer.
 
-Configures the page with st.set_page_config (title 'Skattekraftspanelen
-Startsida', layout='wide'), injects the global CSS, and renders the sidebar.
-Page sections (in order):
-  1. Hero block with navy gradient and gold accent border
-  2. Concept expander; the glossary now travels to the cards that use its
-     terms, behind the '?' in each card heading
-  3. Stat strip, counts read from the artifacts, with an explanation beneath
-  4. Modelloversikt: SVG flow diagram with explanation
-  5. Variabler och koefficienter: dot-and-whisker chart, table, reading guide
-  6. Samband inom kommuner over tid: the FE panel, which cannot rank kommuner
-  7. Pipeline steps: Datainsamling, Rensning, Estimering, Foerklaring
-  8. Navigation cards linking to Riksoversikt and Kommunjaemfoerelse
-  9. Kaellor och metod credibility block
-
-All Swedish strings come from SWEDISH_LABELS in src/ui/labels.py.
+The page answers in the order people ask. Where is my kommun, which way is it
+moving, why, who is like us, what comes next, how do we stand in the county.
+Everything is read from the committed artifacts. All wording lives in
+src/ui/labels.py and all markup in src/ui/answer.py.
 """
 
 from datetime import datetime
@@ -24,620 +13,415 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-# ---------------------------------------------------------------------------
-# Page config (must be first Streamlit call)
-# ---------------------------------------------------------------------------
-
 st.set_page_config(
-    page_title="Skattekraftspanelen Startsida",
+    page_title="Skattekraftspanelen",
     page_icon=None,
     layout="wide",
+    initial_sidebar_state="collapsed",
     menu_items={"Get Help": None, "Report a bug": None},
 )
 
-import streamlit.components.v1 as components  # noqa: E402
-
-from src.provenance import (  # noqa: E402
-    analysis_year,
-    load_provenance,
-    panel_max_year,
-)
+from src.provenance import analysis_year, panel_max_year  # noqa: E402
+from src.ui import answer  # noqa: E402
 from src.ui.chart_theme import get_chart_layout  # noqa: E402
-from src.ui.components import (  # noqa: E402
-    card_header,
-    footer_note,
-)
-from src.ui.css import COLORS, inject_css  # noqa: E402
+from src.ui.css import CHART_PALETTE, inject_css  # noqa: E402
 from src.ui.labels import (  # noqa: E402
+    GLOSSARY,
+    POSITION_BANDS,
     SWEDISH_LABELS,
-    format_effect,
+    classify_position,
+    format_index,
+    format_index_fine,
+    format_index_points,
     format_interval,
+    format_pct,
+    format_sek,
 )
-from src.ui.sidebar import render_sidebar  # noqa: E402
-
-# ---------------------------------------------------------------------------
-# Inject CSS and render sidebar
-# ---------------------------------------------------------------------------
+from src.ui.topbar import render_top  # noqa: E402
 
 inject_css()
-sidebar_state = render_sidebar("landing")
+answer.inject_answer_css()
 
-# ---------------------------------------------------------------------------
-# Data loading
-# ---------------------------------------------------------------------------
-
-_PROJECT_ROOT = Path(__file__).resolve().parent
-_ARTIFACTS_DIR = _PROJECT_ROOT / "artifacts"
-
-# Never hardcoded: 2024 today, and it moves when SCB publishes 2025
-# unemployment.  See src/provenance.py.
-_ANALYSIS_YEAR = analysis_year()
-_PANEL_YEAR = panel_max_year()
-
-# The stat strip used to print 290, 17, 4 and 2 as literals in the HTML.  The
-# panel gained two years of skattekraft without anyone noticing the strip, so
-# the counts are read from the provenance artifact and the coefficient table.
-_PROVENANCE = load_provenance()
-_N_KOMMUNER = max(s["n_kommuner"] for s in _PROVENANCE["sources"].values())
-_FIRST_YEAR = min(s["min_year"] for s in _PROVENANCE["sources"].values())
-_N_YEARS = _PANEL_YEAR - _FIRST_YEAR + 1
+_ARTIFACTS_DIR = Path(__file__).resolve().parent / "artifacts"
+_PANEL_PATH = Path(__file__).resolve().parent / "data" / "processed" / "panel.parquet"
+_YEAR = panel_max_year()
+_MODEL_YEAR = analysis_year()
+_WINDOW = 5
+_SINCE = _YEAR - _WINDOW
+_DEFAULT_KOD = "2380"  # Östersund, close to the middle of the line
+_T = answer.TOKENS
+L = SWEDISH_LABELS
 
 
 @st.cache_data
-def _load_cross_coefficients() -> pd.DataFrame:
-    """Cross-sectional coefficients for the analysis year.
-
-    This is the headline model: it explains why kommuner differ from each
-    other, which is the question the dashboard is about.
-    """
+def _load() -> dict[str, pd.DataFrame]:
+    """The committed results this page reads, in one place."""
+    panel = pd.read_parquet(_PANEL_PATH)
     coefs = pd.read_parquet(_ARTIFACTS_DIR / "coefficients_cross.parquet")
-    return coefs[coefs["spec"] == f"year_{_ANALYSIS_YEAR}"].copy()
+    forecast_path = _ARTIFACTS_DIR / "forecast.parquet"
+    return {
+        "position": pd.read_parquet(_ARTIFACTS_DIR / "position.parquet"),
+        "decomposition": pd.read_parquet(_ARTIFACTS_DIR / "decomposition_cross.parquet"),
+        "coefficients": coefs[coefs["spec"] == f"year_{_MODEL_YEAR}"],
+        "panel": panel,
+        # Absent when the forecast failed its backtest, which is supported.
+        "forecast": pd.read_parquet(forecast_path) if forecast_path.exists() else pd.DataFrame(),
+    }
 
 
-@st.cache_data
-def _load_within_primary() -> pd.DataFrame:
-    """The FE panel's primary specification, for the within-time section.
-
-    Selected by ``role``, not by spec name: T2.4 promoted the lagged spec
-    without renaming anything, because the names are a published contract.
-    """
-    coefs = pd.read_parquet(_ARTIFACTS_DIR / "coefficients.parquet")
-    if "role" in coefs.columns:
-        return coefs[coefs["role"] == "primary"].copy()
-    return coefs[coefs["spec"] == "lagged"].copy()
-
-
-cross_df = _load_cross_coefficients()
-within_df = _load_within_primary()
-
-_UPDATED_DATE = ""
-if (_ARTIFACTS_DIR / "position.parquet").exists():
-    _UPDATED_DATE = datetime.fromtimestamp(
-        (_ARTIFACTS_DIR / "position.parquet").stat().st_mtime
-    ).strftime("%Y-%m-%d")
-
-# ---------------------------------------------------------------------------
-# Section 1: Hero block
-# ---------------------------------------------------------------------------
-
-st.html(f"""
-<div class="shai-hero">
-    <div class="shai-eyebrow">{SWEDISH_LABELS["eyebrow_landing"]}</div>
-    <h1>{SWEDISH_LABELS["title_landing"]}</h1>
-    <div class="shai-lead">{SWEDISH_LABELS["landing_lead"]}</div>
-</div>
-""")
-
-# What the measure is and how to read the dashboard, in one place: they were
-# two expanders asking the reader to open both to get one answer. The glossary
-# that used to sit beside them now travels to the sections that use its terms,
-# behind the '?' in each card heading.
-with st.expander(SWEDISH_LABELS["concept_skattekraft_expander"]):
-    st.markdown(SWEDISH_LABELS["concept_skattekraft_text"])
-
-# ---------------------------------------------------------------------------
-# Section 2: Stat strip
-# ---------------------------------------------------------------------------
-
-_N_VARS = len(cross_df)
-_N_IDENTIFIED = int(cross_df["identified"].sum())
-
-st.html(f"""
-<div class="shai-stat-strip">
-    <div class="shai-stat-cell">
-        <span class="shai-stat-value">{_N_KOMMUNER}</span>
-        <span class="shai-stat-label">{SWEDISH_LABELS["landing_stat_kommuner"]}</span>
-    </div>
-    <div class="shai-stat-cell">
-        <span class="shai-stat-value">{_N_YEARS}</span>
-        <span class="shai-stat-label">{SWEDISH_LABELS["landing_stat_panel"]}</span>
-    </div>
-    <div class="shai-stat-cell">
-        <span class="shai-stat-value">{_N_VARS}</span>
-        <span class="shai-stat-label">{SWEDISH_LABELS["landing_stat_vars"]}</span>
-    </div>
-    <div class="shai-stat-cell">
-        <span class="shai-stat-value">{_N_IDENTIFIED}</span>
-        <span class="shai-stat-label">{SWEDISH_LABELS["landing_stat_identified"]}</span>
-    </div>
-</div>
-""")
-
-# Four numbers under four one-word labels said nothing on their own.  The one
-# that matters most is the last: two of the four variables carry the model.
-st.html(
-    '<div class="shai-explanation">'
-    + SWEDISH_LABELS["landing_stats_explanation"].format(
-        kommuner=_N_KOMMUNER,
-        years=_N_YEARS,
-        first_year=_FIRST_YEAR,
-        last_year=_PANEL_YEAR,
-        n_vars=_N_VARS,
-        n_identified=_N_IDENTIFIED,
-    )
-    + "</div>"
+data = _load()
+panel = data["panel"]
+names = panel[["kommun_kod", "kommun_name", "lan_name"]].drop_duplicates()
+latest = (
+    data["position"][data["position"]["year"] == _YEAR]
+    .merge(names, on="kommun_kod", how="left")
+    .sort_values("relative_position", ascending=False)
+    .reset_index(drop=True)
 )
-
-# ---------------------------------------------------------------------------
-# Section 3: Modellöversikt (SVG flow diagram)
-# ---------------------------------------------------------------------------
-
-st.html(f"""
-<div class="shai-card" style="margin-bottom:0;border-bottom:none;
-                              border-radius:4px 4px 0 0;padding-bottom:0;">
-    <div class="shai-card-header">
-        <div><h3>{SWEDISH_LABELS["landing_model_title"]}</h3></div>
-        <span class="shai-tag">{SWEDISH_LABELS["method_model_name"]}</span>
-    </div>
-</div>
-""")
-
-# Rendered through components.html rather than st.html: st.html sanitises
-# the <svg> element away, keeping only its text nodes, so the diagram
-# silently did not appear at all.  Verified 2026-09-07 by screenshot.
-components.html(
-    f"""
-    <style>body {{ margin: 0; background: #FFFFFF;
-                   font-family: 'Source Sans 3', sans-serif; }}</style>
-    <svg viewBox="0 0 800 170" xmlns="http://www.w3.org/2000/svg"
-         style="width:100%;max-width:800px;margin:12px auto;display:block;"
-         aria-hidden="true">
-        <!-- Identified drivers: solid, full weight.  These two separate
-             kommuner from each other; the model can tell them apart. -->
-        <text x="10" y="18" font-family="Source Sans 3" font-size="10"
-              font-weight="700" fill="{COLORS['text_secondary']}"
-              letter-spacing="0.5">{SWEDISH_LABELS["svg_identified_heading"]}</text>
-
-        <rect x="10" y="26" width="180" height="34" rx="4"
-              fill="{COLORS['bg']}" stroke="{COLORS['primary']}" stroke-width="1.5" />
-        <text x="100" y="48" text-anchor="middle"
-              font-family="Source Sans 3" font-size="11" fill="{COLORS['text_primary']}">
-            {SWEDISH_LABELS["var_education"]}</text>
-
-        <rect x="10" y="66" width="180" height="34" rx="4"
-              fill="{COLORS['bg']}" stroke="{COLORS['primary']}" stroke-width="1.5" />
-        <text x="100" y="88" text-anchor="middle"
-              font-family="Source Sans 3" font-size="11" fill="{COLORS['text_primary']}">
-            {SWEDISH_LABELS["var_unemployment"]}</text>
-
-        <!-- Controls: dashed and muted.  They are in the model, but between
-             kommuner their effect cannot be told from zero. -->
-        <text x="10" y="122" font-family="Source Sans 3" font-size="10"
-              font-weight="700" fill="{COLORS['text_tertiary']}"
-              letter-spacing="0.5">{SWEDISH_LABELS["svg_controls_heading"]}</text>
-
-        <rect x="10" y="130" width="88" height="28" rx="4"
-              fill="none" stroke="{COLORS['text_tertiary']}" stroke-width="1"
-              stroke-dasharray="3 3" />
-        <text x="54" y="148" text-anchor="middle"
-              font-family="Source Sans 3" font-size="9" fill="{COLORS['text_tertiary']}">
-            {SWEDISH_LABELS["var_dependency"]}</text>
-
-        <rect x="102" y="130" width="88" height="28" rx="4"
-              fill="none" stroke="{COLORS['text_tertiary']}" stroke-width="1"
-              stroke-dasharray="3 3" />
-        <text x="146" y="148" text-anchor="middle"
-              font-family="Source Sans 3" font-size="9" fill="{COLORS['text_tertiary']}">
-            {SWEDISH_LABELS["var_population"]}</text>
-
-        <!-- Arrows: solid from the drivers, dashed from the controls -->
-        <line x1="192" y1="43" x2="316" y2="62" stroke="{COLORS['accent']}"
-              stroke-width="1.8" marker-end="url(#arrow)" />
-        <line x1="192" y1="83" x2="316" y2="72" stroke="{COLORS['accent']}"
-              stroke-width="1.8" marker-end="url(#arrow)" />
-        <line x1="192" y1="144" x2="316" y2="88" stroke="{COLORS['text_tertiary']}"
-              stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow-muted)" />
-
-        <!-- Model -->
-        <rect x="320" y="46" width="170" height="52" rx="4"
-              fill="{COLORS['primary']}" stroke="none" />
-        <text x="405" y="68" text-anchor="middle"
-              font-family="Source Sans 3" font-size="12" font-weight="700"
-              fill="#FFFFFF">{SWEDISH_LABELS["svg_regression_model"]}</text>
-        <text x="405" y="86" text-anchor="middle"
-              font-family="IBM Plex Mono" font-size="9" fill="{COLORS['accent']}">
-            {SWEDISH_LABELS["svg_cross_section"]}</text>
-
-        <!-- Outputs: an explanation of position, not a forecast -->
-        <line x1="490" y1="62" x2="600" y2="45" stroke="{COLORS['accent']}"
-              stroke-width="1.8" marker-end="url(#arrow)" />
-        <line x1="490" y1="82" x2="600" y2="99" stroke="{COLORS['accent']}"
-              stroke-width="1.8" marker-end="url(#arrow)" />
-
-        <rect x="604" y="28" width="186" height="34" rx="4"
-              fill="{COLORS['bg']}" stroke="{COLORS['border']}" />
-        <text x="697" y="50" text-anchor="middle"
-              font-family="Source Sans 3" font-size="11" fill="{COLORS['text_primary']}">
-            {SWEDISH_LABELS["svg_position"]}</text>
-
-        <rect x="604" y="82" width="186" height="34" rx="4"
-              fill="{COLORS['bg']}" stroke="{COLORS['border']}" />
-        <text x="697" y="104" text-anchor="middle"
-              font-family="Source Sans 3" font-size="11" fill="{COLORS['text_primary']}">
-            {SWEDISH_LABELS["svg_decomposition"]}</text>
-
-        <defs>
-            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
-                    markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="{COLORS['accent']}" />
-            </marker>
-            <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5"
-                    markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="{COLORS['text_tertiary']}" />
-            </marker>
-        </defs>
-    </svg>
-    """,
-    height=190,
-)
-
-st.html(f"""
-<div class="shai-card" style="margin-top:0;border-top:none;
-                              border-radius:0 0 4px 4px;padding-top:0;">
-    <p style="font-family: 'Source Sans 3', sans-serif; font-size: 14px;
-              color: {COLORS['text_secondary']}; margin: 12px 20px 4px 20px;
-              line-height: 1.6;">
-        {SWEDISH_LABELS["landing_model_explanation"]}
-    </p>
-</div>
-""")
-
-# ---------------------------------------------------------------------------
-
-# ---------------------------------------------------------------------------
-# Section 4: Variabler & koefficienter (effect per standard deviation)
-# ---------------------------------------------------------------------------
-
-_VAR_LABEL_MAP = {
-    "unemployment_rate": SWEDISH_LABELS["var_unemployment"],
-    "dependency_ratio": SWEDISH_LABELS["var_dependency"],
-    "population_growth_pct": SWEDISH_LABELS["var_population"],
-    "edu_share": SWEDISH_LABELS["var_education"],
-}
-
-# Effects are shown per standard deviation, with intervals.  Raw coefficients
-# are not comparable across variables measured in different units: the
-# dependency ratio's raw coefficient is the largest of the four and its actual
-# effect the smallest but one, so a bar chart of raw betas inverts the ranking.
-plot_df = cross_df.copy()
-plot_df["label"] = plot_df["variable"].map(_VAR_LABEL_MAP)
-plot_df = plot_df.sort_values("beta_sd")
-
-# A dot-and-whisker, not a bar chart.  A bar encodes accumulation from zero and
-# fills the space the interval needs: for education the CI runs +6.4 to +13.7,
-# so a 0-to-10 bar hid its entire lower half behind the fill.  A point with a
-# whisker shows the estimate and the whole interval, and makes "crosses zero"
-# — the thing that decides whether a variable is identified — readable at a
-# glance.  It replaced a bar chart, whose fill hid the lower half of the
-# education interval entirely.
-_IDENTIFIED_COLOR = {True: None, False: COLORS["text_secondary"]}
+latest["rank"] = latest.index + 1
 
 
-def _mark_color(value: float, identified: bool) -> str:
-    """Colour by sign when the effect is real, de-emphasis grey when it is not."""
-    if not identified:
-        return COLORS["text_secondary"]
-    return COLORS["positive"] if value >= 0 else COLORS["negative"]
+def _short_lan(name: str) -> str:
+    short = str(name).replace(" län", "")
+    return short[:-1] if short.endswith("s") else short
 
 
-plot_df = plot_df.reset_index(drop=True)
-fig_coefs = go.Figure()
-
-for _, row in plot_df.iterrows():
-    colour = _mark_color(row["beta_sd"], bool(row["identified"]))
-    fig_coefs.add_trace(
-        go.Scatter(
-            x=[row["beta_sd"]],
-            y=[row["label"]],
-            mode="markers",
-            marker={
-                "size": 13,
-                "color": colour,
-                # A 2px surface ring keeps the marker legible where it overlaps
-                # its own whisker.
-                "line": {"width": 2, "color": COLORS["card_bg"]},
-            },
-            error_x={
-                "type": "data",
-                "symmetric": False,
-                "array": [row["upper_ci_sd"] - row["beta_sd"]],
-                "arrayminus": [row["beta_sd"] - row["lower_ci_sd"]],
-                "color": colour,
-                "thickness": 2,
-                "width": 7,
-            },
-            hovertemplate=(
-                f"<b>{row['label']}</b><br>"
-                + format_effect(row["beta_sd"]) + " "
-                + SWEDISH_LABELS["unit_index_points"]
-                + "<br>95 % KI "
-                + format_interval(row["lower_ci_sd"], row["upper_ci_sd"])
-                + "<extra></extra>"
-            ),
-            showlegend=False,
-        )
+def _option(row: pd.Series) -> str:
+    return (
+        f"{row['kommun_name']} ({_short_lan(row['lan_name'])}) "
+        f"index {format_index(row['relative_position'])}"
     )
 
-# Values sit in a fixed column at the right, in text ink rather than the mark
-# colour.  Following each whisker's own end put the unemployment label on top
-# of the zero line; a column also reads like the table beneath it.
-_span = float(plot_df["upper_ci_sd"].max() - plot_df["lower_ci_sd"].min())
-_label_x = float(plot_df["upper_ci_sd"].max()) + _span * 0.05
-fig_coefs.add_trace(
-    go.Scatter(
-        x=[_label_x] * len(plot_df),
-        y=plot_df["label"],
-        mode="text",
-        text=[format_effect(v) for v in plot_df["beta_sd"]],
-        textposition="middle right",
-        textfont={
-            "family": "IBM Plex Mono",
-            "size": 12,
-            "color": COLORS["text_primary"],
-        },
-        hoverinfo="skip",
-        showlegend=False,
-    )
-)
 
-# Zero is the reference the whole chart is read against: if the whisker touches
-# it, the effect cannot be told from nothing.
-fig_coefs.add_vline(
-    x=0,
-    line_width=1.5,
-    line_dash="dash",
-    line_color=COLORS["text_tertiary"],
-)
+latest["option"] = latest.apply(_option, axis=1)
 
-layout = get_chart_layout(
-    height=320,
-    xaxis_title=SWEDISH_LABELS["axis_beta_sd"],
-    showlegend=False,
-)
-layout["yaxis"]["tickfont"] = {
-    "family": "Source Sans 3, sans-serif",
-    "size": 13,
-    "color": COLORS["text_primary"],
-}
-layout["yaxis"]["showgrid"] = False
-layout["xaxis"]["zeroline"] = False
-layout["xaxis"]["dtick"] = 2
-layout["margin"]["l"] = 240
-layout["margin"]["r"] = 90
-# Breathing room so the outermost whisker and its label are never clipped.
-layout["xaxis"]["range"] = [
-    float(plot_df["lower_ci_sd"].min()) - _span * 0.08,
-    float(plot_df["upper_ci_sd"].max()) + _span * 0.16,
-]
-fig_coefs.update_layout(**layout)
 
-with st.container(border=True):
+def _terms(*terms: str) -> None:
+    """The words a section relies on, one click away."""
+    with st.popover(L["answer_terms"], type="tertiary"):
+        for term in terms:
+            st.markdown(f"**{GLOSSARY[term].title}** {GLOSSARY[term].text}")
+
+
+def _heading(title: str, text: str = "") -> None:
     st.html(
-        card_header(
-            SWEDISH_LABELS["landing_vars_title"],
-            tag=SWEDISH_LABELS["method_period"],
-            help_terms=(
-                "standardavvikelse",
-                "konfidensintervall",
-                "kontrollvariabel",
-                "korrelation",
+        f'<h2 class="kb-h2">{title}</h2>' + (f'<p class="kb-p">{text}</p>' if text else "")
+    )
+
+
+# --- Which kommun -----------------------------------------------------------
+
+if "kommun" not in st.session_state:
+    wanted = st.query_params.get("kommun", _DEFAULT_KOD)
+    match = latest.loc[latest["kommun_kod"] == wanted, "option"]
+    if match.empty:
+        match = latest.loc[latest["kommun_kod"] == _DEFAULT_KOD, "option"]
+    st.session_state["kommun"] = match.iloc[0]
+
+with st.container(key="kb_board"):
+    render_top("answer")
+    with st.popover(L["answer_filter"], type="tertiary"):
+        bands = st.pills(
+            L["label_position_filter"],
+            options=[b.label for b in reversed(POSITION_BANDS)],
+            default=[b.label for b in POSITION_BANDS],
+            selection_mode="multi",
+            key="kb_bands",
+        )
+    keep = {b.key for b in POSITION_BANDS if b.label in bands} or {b.key for b in POSITION_BANDS}
+    in_band = latest["relative_position"].map(lambda v: classify_position(v).key in keep)
+    # The chosen kommun stays in the list even when the filter would drop it.
+    listed = latest[in_band | (latest["option"] == st.session_state["kommun"])]
+    # Lowest first: the kommuner furthest below are the ones people look for.
+    st.selectbox(
+        L["answer_search"],
+        options=listed.sort_values("relative_position")["option"].tolist(),
+        key="kommun",
+        label_visibility="collapsed",
+    )
+
+    row = latest[latest["option"] == st.session_state["kommun"]].iloc[0]
+    kod, name = row["kommun_kod"], row["kommun_name"]
+    if st.query_params.get("kommun") != kod:
+        st.query_params["kommun"] = kod
+    index = float(row["relative_position"])
+    own = panel[panel["kommun_kod"] == kod].sort_values("year")
+    kronor = float(own.loc[own["year"] == _YEAR, "tax_base_per_capita"].iloc[0])
+
+    gap = index - 100
+    lead_key = "answer_lead_same" if abs(gap) < 0.5 else ("answer_lead_over" if gap > 0 else "answer_lead_under")
+    left, right = st.columns([8, 4], vertical_alignment="bottom", gap="large")
+    left.html(
+        '<h1 class="kb-h1">'
+        + L["answer_headline"].format(kommun=name, rank=int(row["rank"]), total=len(latest))
+        + "</h1>"
+    )
+    right.html(
+        '<p class="kb-lead">'
+        + L[lead_key].format(kr=format_sek(kronor), pct=f"{abs(gap):.0f}")
+        + "</p>"
+    )
+    values = latest["relative_position"].tolist()
+    st.html(
+        answer.strip_html(
+            values, index, f"{name} {format_index_fine(index)}",
+            L["answer_strip_aria"].format(
+                kommun=name, value=format_index_fine(index),
+                low=format_index_fine(min(values)), high=format_index_fine(max(values)),
             ),
         )
     )
-    st.html(f'<div class="shai-explanation">{SWEDISH_LABELS["landing_vars_explanation"]}</div>')
-    st.plotly_chart(fig_coefs, use_container_width=True, config={"displayModeBar": False})
-    st.html(f'<div class="shai-explanation">{SWEDISH_LABELS["landing_vars_scale_note"]}</div>')
 
-    coef_table = pd.DataFrame(
-        {
-            SWEDISH_LABELS["vars_table_variable"]: plot_df["label"].values,
-            SWEDISH_LABELS["vars_table_effect_sd"]: [
-                format_effect(v) for v in plot_df["beta_sd"]
-            ],
-            SWEDISH_LABELS["vars_table_ci"]: [
-                format_interval(lo, hi)
-                for lo, hi in zip(plot_df["lower_ci_sd"], plot_df["upper_ci_sd"])
-            ],
-            SWEDISH_LABELS["vars_table_identified"]: [
-                SWEDISH_LABELS["identified_yes"]
-                if ident
-                else SWEDISH_LABELS["identified_no"]
-                for ident in plot_df["identified"]
-            ],
-        }
-    )
-    st.dataframe(coef_table, use_container_width=True, hide_index=True)
+_AXIS_FONT = {"family": "Epilogue, sans-serif", "size": 14, "color": _T["muted"]}
 
-    # One guide rather than three. The scenario, the reading rules, the
-    # worked example and the caveat were spread over two cards and three
-    # expanders, so a reader had to assemble them; the example even sat under
-    # the model diagram, two cards above the chart it explains.
-    with st.expander(SWEDISH_LABELS["landing_vars_expander"]):
-        st.markdown(SWEDISH_LABELS["landing_vars_example"])
 
-# ---------------------------------------------------------------------------
-# Section 4b: Samband inom kommuner över tid (the FE panel, T2.4)
-# ---------------------------------------------------------------------------
+def _layout(**extra) -> dict:
+    layout = get_chart_layout(height=320, showlegend=False)
+    layout["paper_bgcolor"] = layout["plot_bgcolor"] = "rgba(0,0,0,0)"
+    layout["font"] = _AXIS_FONT
+    layout["margin"] = {"l": 8, "r": 56, "t": 16, "b": 32}
+    for axis in ("xaxis", "yaxis"):
+        layout[axis] = {**layout.get(axis, {}), "title": None, "tickfont": _AXIS_FONT}
+    layout["xaxis"]["showgrid"] = False
+    layout["yaxis"]["gridcolor"] = _T["rule"]
+    layout["separators"] = ", "
+    layout.update(extra)
+    return layout
 
-# Physically separated from everything above, because it answers a different
-# question and cannot rank kommuner.
-with st.container(border=True):
-    st.html(
-        card_header(
-            SWEDISH_LABELS["within_section_title"],
-            help_terms=("skattekraft", "arbetsloshet", "forsorjningskvot"),
+
+with st.container(key="kb_body"):
+    first, second = st.columns([7, 5], gap="large")
+
+    # --- Which way is it moving --------------------------------------------
+    with first:
+        d5, d10 = row["drift_5y"], row["drift_10y"]
+        moved = "same" if pd.isna(d5) or abs(d5) < 1 else ("up" if d5 > 0 else "down")
+        _heading(
+            L[f"answer_trend_{moved}"].format(since=_SINCE),
+            L["answer_trend_text"].format(d5=format_index_points(d5), d10=format_index_points(d10)),
         )
+        tab_index, tab_kronor = st.tabs([L["answer_tab_index"], L["answer_tab_kronor"]])
+        with tab_index:
+            history = data["position"][data["position"]["kommun_kod"] == kod].sort_values("year")
+            fig = go.Figure(
+                go.Scatter(
+                    x=history["year"], y=history["relative_position"], mode="lines",
+                    line={"color": _T["teal"], "width": 4}, name=name,
+                    hovertemplate="%{x}<br>" + L["axis_index"] + " %{y:.1f}<extra></extra>",
+                )
+            )
+            fig.add_trace(
+                go.Scatter(
+                    x=[history["year"].iloc[-1]], y=[index], mode="markers+text",
+                    marker={"size": 13, "color": _T["teal"]}, text=[format_index_fine(index)],
+                    textposition="middle right", hoverinfo="skip", cliponaxis=False,
+                    textfont={"family": "Epilogue, sans-serif", "size": 15, "color": _T["ink"]},
+                )
+            )
+            fig.add_hline(y=100, line_width=1, line_color=_T["muted"])
+            fig.update_layout(**_layout())
+            st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key="kb_index")
+            with st.expander(L["explain_position_history_expander"]):
+                st.markdown(L["explain_position_history_text"])
+        with tab_kronor:
+            compare = st.multiselect(
+                L["compare_label"], options=[n for n in sorted(latest["kommun_name"]) if n != name],
+                max_selections=4, placeholder=L["compare_placeholder"], key="kb_compare",
+            )
+            fig = go.Figure()
+            mean = panel.groupby("year")["tax_base_per_capita"].mean()
+            lines = [(name, own["year"], own["tax_base_per_capita"], _T["teal"], 4, "solid")]
+            for i, other in enumerate(compare):
+                part = panel[panel["kommun_name"] == other].sort_values("year")
+                lines.append((other, part["year"], part["tax_base_per_capita"], CHART_PALETTE[(i + 2) % len(CHART_PALETTE)], 2, "solid"))
+            lines.append((L["chart_national_avg"], mean.index, mean.values, _T["muted"], 1.5, "dash"))
+            for label, x, y, colour, width, dash in lines:
+                fig.add_trace(
+                    go.Scatter(
+                        x=x, y=y, name=label, mode="lines", line={"color": colour, "width": width, "dash": dash},
+                        hovertemplate=f"<b>{label}</b><br>%{{x}}<br>%{{y:,.0f}} {L['unit_sek']}<extra></extra>",
+                    )
+                )
+            fig.update_layout(
+                **_layout(showlegend=True, legend={"orientation": "h", "y": -0.15, "font": _AXIS_FONT})
+            )
+            st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key="kb_kronor")
+            with st.expander(L["explain_trend_expander"]):
+                st.markdown(
+                    L["explain_trend_text"].format(first_year=int(panel["year"].min()), last_year=int(panel["year"].max()))
+                )
+        _terms("skattekraft", "index", "forflyttning", "tva_genomsnitt")
+
+    # --- Why -----------------------------------------------------------------
+    drivers = {
+        "unemployment_rate": L["var_unemployment"],
+        "dependency_ratio": L["var_dependency"],
+        "population_growth_pct": L["var_population"],
+        "edu_share": L["var_education"],
+    }
+    decomposition = data["decomposition"]
+    parts = decomposition[decomposition["kommun_kod"] == kod].iloc[0]
+    # Which variables may be drawn is the model layer's judgement: contrib_ are
+    # identified, control_ are not and are only ever shown as numbers.
+    contrib = [c for c in decomposition.columns if c.startswith("contrib_")]
+    controls = [c for c in decomposition.columns if c.startswith("control_")]
+    with second:
+        bars = [
+            (drivers[c.removeprefix("contrib_")], float(parts[c]), format_index_points(float(parts[c])), True)
+            for c in contrib
+        ]
+        strongest = max(bars, key=lambda b: abs(b[1]))
+        rest = float(parts["residual"])
+        partial = abs(rest) > 0.8 * abs(strongest[1])
+        _heading(
+            L["answer_why_partial"] if partial else L["answer_why_top"].format(driver=strongest[0]),
+            L["answer_why_text"].format(year=_MODEL_YEAR),
+        )
+        st.html(
+            answer.why_html(
+                [*bars, (L["var_residual"], rest, format_index_points(rest), False)],
+                L["answer_why_sum"], format_index_points(float(parts["total_gap"])),
+            )
+        )
+        with st.expander(L["decomp_guide_expander"]):
+            st.markdown(L["decomp_guide"])
+            st.markdown(L["decomp_residual_note"])
+        with st.expander(L["decomp_controls_title"]):
+            st.markdown(L["decomp_controls_explanation"].format(year=_MODEL_YEAR))
+            coefs = data["coefficients"].set_index("variable")
+            st.dataframe(
+                pd.DataFrame(
+                    {
+                        L["vars_table_variable"]: [drivers[c.removeprefix("control_")] for c in controls],
+                        L["decomp_contribution_col"]: [format_index_points(float(parts[c])) for c in controls],
+                        L["vars_table_ci"]: [
+                            format_interval(
+                                coefs.loc[c.removeprefix("control_"), "lower_ci_sd"],
+                                coefs.loc[c.removeprefix("control_"), "upper_ci_sd"],
+                            )
+                            for c in controls
+                        ],
+                        L["vars_table_identified"]: [L["identified_no"]] * len(controls),
+                    }
+                ),
+                width="stretch", hide_index=True,
+            )
+        _terms("standardavvikelse", "residual", "kontrollvariabel", "konfidensintervall", "forsorjningskvot", "befolkningstillvaxt")
+
+    # --- Who is like us --------------------------------------------------------
+    third, fourth = st.columns([5, 7], gap="large")
+    peers = latest[latest["kommun_kod"] != kod].copy()
+    peers["_gap"] = (peers["relative_position"] - index).abs()
+    peers = peers.nsmallest(5, "_gap")
+
+    def _choose(option: str) -> None:
+        st.session_state["kommun"] = option
+
+    with third:
+        _heading(L["answer_peers"])
+        with st.container(key="kb_peers", gap=None):
+            for _, peer in peers.iterrows():
+                with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+                    st.button(
+                        peer["kommun_name"], key=f"kb_peer_{peer['kommun_kod']}", type="tertiary",
+                        on_click=_choose, args=(peer["option"],),
+                    )
+                    st.html(
+                        '<div class="kb-peer"><span>'
+                        + L["answer_peer_row"].format(
+                            lan=_short_lan(peer["lan_name"]), drift=format_index_points(peer["drift_5y"]), since=_SINCE
+                        )
+                        + f'</span><span class="kb-num">{format_index_fine(peer["relative_position"])}</span></div>'
+                    )
+        with st.expander(L["answer_peers_table"]):
+            structural = panel[panel["year"] == _MODEL_YEAR][["kommun_kod", "unemployment_rate", "edu_share"]]
+            table = peers.merge(structural, on="kommun_kod", how="left")
+            with_year = L["col_with_year"].format
+            st.dataframe(
+                pd.DataFrame(
+                    {
+                        L["th_kommun"]: table["kommun_name"],
+                        L["th_lan"]: table["lan_name"],
+                        with_year(label=L["position_index_short"], year=_YEAR): table["relative_position"].map(format_index),
+                        L["drift_5y"]: table["drift_5y"].map(format_index_points),
+                        with_year(label=L["th_unemployment"], year=_MODEL_YEAR): table["unemployment_rate"].map(format_pct),
+                        with_year(label=L["th_education"], year=_MODEL_YEAR): table["edu_share"].map(format_pct),
+                    }
+                ),
+                width="stretch", hide_index=True,
+            )
+            st.markdown(L["peers_guide"].format(position_year=_YEAR, analysis_year=_MODEL_YEAR))
+
+    # --- What comes next -------------------------------------------------------
+    with fourth:
+        forecast = data["forecast"]
+        if not forecast.empty:
+            f = forecast[forecast["kommun_kod"] == kod].iloc[0]
+            low, high, value = float(f["lower"]), float(f["upper"]), float(f["drift_forecast"])
+            target = int(f["target_year"])
+            way = "unsure" if low <= 0 <= high else ("up" if value > 0 else "down")
+            text = L["answer_forecast_text"].format(
+                value=format_index_points(value), origin=int(f["origin_year"]),
+                coverage=round(float(f["interval_coverage"]) * 100), interval=format_interval(low, high),
+            )
+            _heading(L[f"answer_forecast_{way}"].format(target=target), text)
+            st.html(
+                answer.range_html(
+                    value, low, high, format_index_points(low), format_index_points(high),
+                    (L["answer_forecast_falls"], L["answer_forecast_flat"], L["answer_forecast_rises"]), text,
+                )
+            )
+            with st.expander(L["forecast_guide_expander"]):
+                st.markdown(L["forecast_guide"])
+            _terms("prognos", "traffsakerhet", "rangkorrelation")
+
+    # --- The county, and the plain numbers -------------------------------------
+    fifth, sixth = st.columns([7, 5], gap="large")
+    county = latest[latest["lan_name"] == row["lan_name"]]
+    place = int((county["relative_position"] > index).sum()) + 1
+    with fifth:
+        _heading(
+            L["answer_county_only"].format(lan=row["lan_name"])
+            if len(county) == 1
+            else L["answer_county"].format(rank=place, total=len(county), lan=row["lan_name"]),
+            L["answer_county_text"].format(above=int((county["relative_position"] >= 100).sum()), total=len(county)),
+        )
+        st.html(
+            answer.county_html(
+                [
+                    (r["kommun_name"], float(r["relative_position"]), format_index_fine(r["relative_position"]), r["kommun_kod"] == kod)
+                    for _, r in county.iterrows()
+                ]
+            )
+        )
+    with sixth:
+        _heading(L["answer_facts"])
+        model_row = own[own["year"] == _MODEL_YEAR].iloc[0]
+        people = own.dropna(subset=["population"]).iloc[-1]
+        with_year = L["col_with_year"].format
+        st.html(
+            answer.facts_html(
+                [
+                    (L["fact_kronor"].format(year=_YEAR), format_sek(kronor)),
+                    (L["fact_population"].format(year=int(people["year"])), f"{int(people['population']):,}".replace(",", "\u202f")),
+                    (with_year(label=L["th_education"], year=_MODEL_YEAR), format_pct(model_row["edu_share"])),
+                    (with_year(label=L["th_unemployment"], year=_MODEL_YEAR), format_pct(model_row["unemployment_rate"])),
+                    (with_year(label=L["index_compare_ours"], year=_YEAR), format_index_fine(index)),
+                    (with_year(label=L["index_compare_scb"], year=_YEAR), f"{row['tax_base_index_riket']:.0f}"),
+                ]
+            )
+        )
+        _terms("arbetsloshet", "utbildning", "tva_genomsnitt")
+
+with st.container(key="kb_foot"):
+    left, right = st.columns([7, 5], gap="large")
+    left.html(f'<h2 class="kb-foot-h">{L["answer_footer_title"]}</h2>')
+    updated = datetime.fromtimestamp((_ARTIFACTS_DIR / "position.parquet").stat().st_mtime).strftime("%Y-%m-%d")
+    right.html(
+        '<p class="kb-foot-p">'
+        + L["answer_footer_text"].format(
+            below=int((latest["relative_position"] < 100).sum()), total=len(latest),
+            position_year=_YEAR, analysis_year=_MODEL_YEAR,
+        )
+        + f'<br><br>{L["footer_source_label"].capitalize()} {L["footer_source"]}. {L["footer_updated"]} {updated}.</p>'
     )
-    st.html(f'<div class="shai-explanation">{SWEDISH_LABELS["within_section_lead"]}</div>')
-    st.html(f'<div class="shai-explanation">{SWEDISH_LABELS["within_section_spec"]}</div>')
-
-    within_table = within_df.copy()
-    within_table["label"] = within_table["variable"].map(_VAR_LABEL_MAP)
-    within_table = within_table.sort_values("t_stat")
-
-    def _sig_label(p: float) -> str:
-        if p < 0.001:
-            return "***"
-        if p < 0.01:
-            return "**"
-        if p < 0.05:
-            return "*"
-        return SWEDISH_LABELS["sig_not_significant"]
-
-    st.dataframe(
-        pd.DataFrame(
-            {
-                SWEDISH_LABELS["vars_table_variable"]: within_table["label"].values,
-                SWEDISH_LABELS["vars_table_coef"]: [
-                    f"{v:+.3f}".replace(".", ",") for v in within_table["coefficient"]
-                ],
-                SWEDISH_LABELS["vars_table_sig"]: [
-                    _sig_label(p) for p in within_table["p_value"]
-                ],
-            }
-        ),
-        use_container_width=True,
-        hide_index=True,
-    )
-    st.html(f'<div class="shai-explanation">{SWEDISH_LABELS["within_section_caveat"]}</div>')
-
-    with st.expander(SWEDISH_LABELS["within_section_guide_expander"]):
-        st.markdown(SWEDISH_LABELS["within_section_guide"])
-
-# ---------------------------------------------------------------------------
-# Section 5: Pipeline steps
-# ---------------------------------------------------------------------------
-
-steps = [
-    ("01", SWEDISH_LABELS["landing_step_1"]),
-    ("02", SWEDISH_LABELS["landing_step_2"]),
-    ("03", SWEDISH_LABELS["landing_step_3"]),
-    ("04", SWEDISH_LABELS["landing_step_4"]),
-]
-
-pipeline_html = '<div class="shai-pipeline">'
-for i, (num, label) in enumerate(steps):
-    pipeline_html += f"""
-    <div class="shai-pipeline-step">
-        <span class="shai-step-num">{num}</span>
-        <span class="shai-step-label">{label}</span>
-    </div>
-    """
-    if i < len(steps) - 1:
-        pipeline_html += '<span class="shai-pipeline-arrow">&gt;</span>'
-pipeline_html += '</div>'
-
-# The four boxes shipped with no heading and no explanation, so "Rensning"
-# and "Estimering" were words a reader had to guess at.
-st.html(f"""
-<div style="margin-top: 32px; margin-bottom: 4px;">
-    <h3 style="font-family: 'Source Sans 3', sans-serif; font-size: 18px;
-               font-weight: 700; color: {COLORS['text_primary']}; margin: 0;">
-        {SWEDISH_LABELS["landing_pipeline_title"]}
-    </h3>
-</div>
-""")
-st.html(pipeline_html)
-st.html(
-    '<div class="shai-explanation">'
-    + SWEDISH_LABELS["landing_pipeline_explanation"].format(first_year=_FIRST_YEAR)
-    + "</div>"
-)
-
-# ---------------------------------------------------------------------------
-# Section 6: Navigation cards
-# ---------------------------------------------------------------------------
-
-st.html(f"""
-<div style="margin-top: 32px; margin-bottom: 8px;">
-    <h3 style="font-family: 'Source Sans 3', sans-serif; font-size: 18px;
-               font-weight: 700; color: {COLORS['text_primary']}; margin: 0;">
-        {SWEDISH_LABELS["landing_nav_title"]}
-    </h3>
-    <p style="font-family: 'Source Sans 3', sans-serif; font-size: 14px;
-              color: {COLORS['text_secondary']}; margin: 4px 0 0 0;">
-        {SWEDISH_LABELS["landing_nav_explanation"]}
-    </p>
-</div>
-""")
-
-col1, col2 = st.columns(2)
-
-with col1:
-    st.html(f"""
-    <div class="shai-nav-card">
-        <h4>{SWEDISH_LABELS["nav_national"]}</h4>
-        <p>{SWEDISH_LABELS["landing_nav_national_desc"]}</p>
-    </div>
-    """)
-    st.page_link("pages/01_Riksoversikt.py", label=SWEDISH_LABELS['nav_national'])
-
-with col2:
-    st.html(f"""
-    <div class="shai-nav-card">
-        <h4>{SWEDISH_LABELS["nav_kommun"]}</h4>
-        <p>{SWEDISH_LABELS["landing_nav_kommun_desc"]}</p>
-    </div>
-    """)
-    st.page_link("pages/02_Kommunjamforelse.py", label=SWEDISH_LABELS['nav_kommun'])
-
-# ---------------------------------------------------------------------------
-# Section 7: Källor & metod
-# ---------------------------------------------------------------------------
-
-source_pills = [
-    "SCB OE0101",
-    "SCB BE0101",
-    "SCB AA0003",
-    "SCB UF0506",
-]
-
-pills_html = " ".join(
-    f'<span class="shai-source-pill">{s}</span>' for s in source_pills
-)
-
-st.html(f"""
-<div class="shai-card" style="text-align:center;">
-    <div class="shai-card-header" style="justify-content:center;">
-        <div><h3>{SWEDISH_LABELS["landing_sources_title"]}</h3></div>
-    </div>
-    <div style="margin-top:8px;">
-        {pills_html}
-    </div>
-    <p style="font-size:13px;color:{COLORS['text_secondary']};margin-top:12px;
-              line-height:1.5;text-align:left;">
-        {SWEDISH_LABELS["landing_sources_explanation"]}
-    </p>
-    <p style="font-size:12px;color:{COLORS['text_secondary']};margin-top:12px;">
-        {SWEDISH_LABELS["method_model_name"]},
-        {SWEDISH_LABELS["method_period"]},
-        {SWEDISH_LABELS["method_units"]}
-    </p>
-</div>
-""")
-
-# ---------------------------------------------------------------------------
-# Section 8: Footer
-# ---------------------------------------------------------------------------
-
-st.html(footer_note(SWEDISH_LABELS["footer_source"], "v1.0", updated=_UPDATED_DATE))
