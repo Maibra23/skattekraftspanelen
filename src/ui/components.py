@@ -1,127 +1,22 @@
-"""Reusable Streamlit UI components for the dashboard.
+"""Small HTML building blocks shared by the pages.
 
-Implements: page_title(eyebrow, title, subtitle, year), kpi_card(label,
-value, unit, delta, delta_direction, variant, tooltip), render_kpi_row(cards),
-card_header(title, subtitle, tag), and footer_note(source, version).
-
-Delta direction semantics for skattekraft growth are inverted from the SHAI
-reference: 'up' = growth = GREEN (good), 'down' = decline = RED (bad),
-'flat' = stable = GRAY.  This is intentional and documented here.
+They return HTML strings, and the page decides where they go. The styles are in
+src/ui/css.py. The parts that belong to the first page alone are in
+src/ui/answer.py.
 
 All user-facing strings come from SWEDISH_LABELS in src/ui/labels.py.
 """
 
-import streamlit as st
-
+from src.ui.answer import escape
 from src.ui.labels import GLOSSARY, SWEDISH_LABELS
-
-
-# ---------------------------------------------------------------------------
-# Public API — all functions return raw HTML strings unless noted
-# ---------------------------------------------------------------------------
-
-
-def page_title(
-    eyebrow: str,
-    title: str,
-    subtitle: str = "",
-    year: int | str | None = None,
-) -> str:
-    """Render the page title block with eyebrow, title, subtitle, and year.
-
-    Args:
-        eyebrow: Uppercase label above title (e.g. 'NATIONELL VY').
-        title: Main page title.
-        subtitle: Optional description below title.
-        year: Optional year badge displayed on the right.
-
-    Returns:
-        HTML string for the page title block.
-    """
-    year_html = ""
-    if year is not None:
-        year_html = f'<span class="shai-year">{year}</span>'
-
-    subtitle_html = ""
-    if subtitle:
-        subtitle_html = f'<div class="shai-subtitle">{subtitle}</div>'
-
-    return f"""
-    <div class="shai-page-title">
-        <div class="shai-eyebrow">{eyebrow}</div>
-        <h1>{title}</h1>
-        {subtitle_html}
-        {year_html}
-    </div>
-    """
-
-
-def kpi_card(
-    label: str,
-    value: str,
-    unit: str = "",
-    delta: str | None = None,
-    delta_direction: str = "flat",
-    variant: str = "default",
-    tooltip: str | None = None,
-) -> str:
-    """Render a KPI metric card with optional delta indicator.
-
-    Args:
-        label: Uppercase card label (Swedish).
-        value: Formatted value string.
-        unit: Optional unit suffix.
-        delta: Optional delta string (e.g. '+2,3 %').
-        delta_direction: One of 'up' (green), 'down' (red), 'flat' (gray).
-            For skattekraft: up=good, down=bad (inverted from SHAI).
-        variant: CSS variant class — 'default', 'danger', or 'success'.
-        tooltip: Optional tooltip text.
-
-    Returns:
-        HTML string for the KPI card.
-    """
-    variant_class = f" variant-{variant}" if variant != "default" else ""
-    tooltip_attr = f' title="{tooltip}"' if tooltip else ""
-
-    value_html = f"{value}"
-    if unit:
-        value_html += f' <span style="font-size:14px;font-weight:400;color:#6B7280;">{unit}</span>'
-
-    delta_html = ""
-    if delta is not None:
-        delta_html = (
-            f'<div class="shai-kpi-delta delta-{delta_direction}">'
-            f"{delta}</div>"
-        )
-
-    return f"""
-    <div class="shai-kpi{variant_class}"{tooltip_attr}>
-        <div class="shai-kpi-label">{label}</div>
-        <div class="shai-kpi-value">{value_html}</div>
-        {delta_html}
-    </div>
-    """
-
-
-def render_kpi_row(cards: list[str]) -> None:
-    """Render a row of KPI cards in equal-width columns.
-
-    Args:
-        cards: List of HTML strings from kpi_card().
-    """
-    cols = st.columns(len(cards))
-    for col, card_html in zip(cols, cards):
-        with col:
-            st.html(card_html)
 
 
 def help_badge(*terms: str) -> str:
     """Render a '?' that reveals the glossary entries a section relies on.
 
-    Replaces the single glossary expander: a reader who meets
-    "försörjningskvot" under a chart should find out what it means there,
-    not on another page.  Pure CSS, revealed on hover and on keyboard focus,
-    so it costs no rerun and works without JavaScript.
+    A reader who meets "försörjningskvot" under a chart should find out what
+    it means there, not on another page.  Pure CSS, revealed on hover and on
+    keyboard focus, so it costs no rerun and works without JavaScript.
 
     Args:
         *terms: Keys into labels.GLOSSARY, shown in the order given.
@@ -135,78 +30,117 @@ def help_badge(*terms: str) -> str:
     if not terms:
         return ""
     entries = "".join(
-        f'<span class="shai-help-item">'
+        f'<span class="kb-help-item">'
         f"<strong>{GLOSSARY[term].title}</strong> {GLOSSARY[term].text}"
         f"</span>"
         for term in terms
     )
     return (
-        '<span class="shai-help" tabindex="0" role="note" '
+        '<span class="kb-help" tabindex="0" role="note" '
         f'aria-label="{SWEDISH_LABELS["help_aria"]}">'
-        '<span class="shai-help-mark">?</span>'
-        f'<span class="shai-help-pop">{entries}</span>'
+        '<span class="kb-help-mark">?</span>'
+        f'<span class="kb-help-pop">{entries}</span>'
         "</span>"
     )
 
 
-def card_header(
-    title: str,
-    subtitle: str = "",
-    tag: str = "",
-    help_terms: tuple[str, ...] = (),
-) -> str:
-    """Render a card header with title, optional subtitle, and tag.
+def text_html(*paragraphs: str) -> str:
+    """Running text, one paragraph per argument."""
+    return "".join(f'<p class="kb-p">{escape(p)}</p>' for p in paragraphs)
+
+
+def section_header(title: str, *paragraphs: str, help_terms: tuple[str, ...] = ()) -> str:
+    """The heading of a section, and the text that belongs to it.
 
     Args:
-        title: Card title.
-        subtitle: Optional description.
-        tag: Optional metadata tag (e.g. '2024').
+        title: What the section found, as a short sentence.
+        *paragraphs: Running text under the heading.
         help_terms: Glossary keys to offer behind a '?' beside the title.
-
-    Returns:
-        HTML string for the card header.
     """
-    tag_html = f'<span class="shai-tag">{tag}</span>' if tag else ""
+    return (
+        f'<div class="kb-head"><h2 class="kb-h2">{escape(title)}</h2>'
+        f"{help_badge(*help_terms)}</div>{text_html(*paragraphs)}"
+    )
 
-    subtitle_html = ""
-    if subtitle:
-        subtitle_html = f'<div class="shai-subtitle">{subtitle}</div>'
 
-    return f"""
-    <div class="shai-card-header">
-        <div>
-            <div class="shai-card-title-row">
-                <h3>{title}</h3>
-                {help_badge(*help_terms)}
-            </div>
-            {subtitle_html}
-        </div>
-        {tag_html}
-    </div>
+def figures_html(figures: list[tuple[str, str]]) -> str:
+    """A row of figures. Each is (label, value)."""
+    items = "".join(
+        f"<li><span>{escape(label)}</span><b>{escape(value)}</b></li>" for label, value in figures
+    )
+    return f'<ul class="kb-figs">{items}</ul>'
+
+
+def table_html(headers: list[str], rows: list[list[str]]) -> str:
+    """A small table whose text wraps, so a phone shows every column.
+
+    ``st.dataframe`` scrolls sideways and hides its last column on a phone,
+    which here holds the answer. The first cell of a row names the row.
     """
+    head = "".join(f'<th scope="col">{escape(h)}</th>' for h in headers)
+    body = "".join(
+        f'<tr><th scope="row">{escape(first)}</th>'
+        + "".join(f"<td>{escape(cell)}</td>" for cell in rest)
+        + "</tr>"
+        for first, *rest in rows
+    )
+    return f'<table class="kb-table"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
+
+
+def flow_html(
+    drivers: tuple[str, list[str]],
+    controls: tuple[str, list[str]],
+    model: tuple[str, str],
+    results: list[str],
+) -> str:
+    """The model as a flow: variables in, the model, results out.
+
+    Built from boxes and not from an SVG, because ``st.html`` strips ``<svg>``
+    and because boxes can stand in one column on a phone.
+
+    Args:
+        drivers: Heading and names of the variables with a certain effect.
+        controls: Heading and names of those whose effect can be zero.
+        model: Name of the model, and what kind it is.
+        results: What the model gives.
+    """
+
+    def items(names: list[str], kind: str) -> str:
+        return "<ul>" + "".join(f'<li class="{kind}">{escape(n)}</li>' for n in names) + "</ul>"
+
+    def group(heading: str, names: list[str], kind: str) -> str:
+        return f"<p>{escape(heading)}</p>{items(names, kind)}" if names else ""
+
+    arrow = '<div class="kb-flow-arrow" aria-hidden="true"></div>'
+    return (
+        f'<div class="kb-flow"><div>{group(*drivers, "sure")}{group(*controls, "unsure")}</div>'
+        f'{arrow}<div class="kb-flow-model">{escape(model[0])}<span>{escape(model[1])}</span></div>'
+        f'{arrow}{items(results, "out")}</div>'
+    )
+
+
+def steps_html(steps: list[tuple[str, str]]) -> str:
+    """Numbered steps. Each is (name, what happens)."""
+    items = "".join(f"<li><b>{escape(name)}</b>{escape(text)}</li>" for name, text in steps)
+    return f'<ol class="kb-steps">{items}</ol>'
+
+
+def terms_html(terms: list[tuple[str, str]]) -> str:
+    """Names and what they stand for."""
+    items = "".join(f"<dt>{escape(name)}</dt><dd>{escape(text)}</dd>" for name, text in terms)
+    return f'<dl class="kb-defs">{items}</dl>'
 
 
 def footer_note(source: str, version: str, updated: str = "") -> str:
-    """Render the page footer with source attribution, version, and date.
+    """The last line of a page: source, date and version.
 
     Args:
         source: Data source string (Swedish).
         version: Version code (e.g. 'v1.0').
         updated: Optional last-updated date string (e.g. '2026-04-24').
-
-    Returns:
-        HTML string for the footer.
     """
-    updated_html = ""
+    parts = [f'{SWEDISH_LABELS["footer_source_label"]}: {source}']
     if updated:
-        updated_html = (
-            f'<span class="shai-footer-source" style="margin-left:12px;">'
-            f'{SWEDISH_LABELS["footer_updated"]}: {updated}</span>'
-        )
-    return f"""
-    <div class="shai-footer">
-        <span class="shai-footer-source">{SWEDISH_LABELS["footer_source_label"]}: {source}</span>
-        {updated_html}
-        <span class="shai-footer-version">{version}</span>
-    </div>
-    """
+        parts.append(f'{SWEDISH_LABELS["footer_updated"]}: {updated}')
+    parts.append(version)
+    return f'<p class="kb-note">{escape(". ".join(parts))}</p>'

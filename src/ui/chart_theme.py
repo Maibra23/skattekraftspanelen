@@ -2,9 +2,8 @@
 
 Defines CHART_PALETTE (8-color sequence) and get_chart_layout(title, height,
 xaxis_title, yaxis_title, showlegend) which returns a Plotly Layout dict
-conforming to the design system: Epilogue 12 px base font, white plot
-background, navy (#0B1F3F) hover background, gridlines #E5E7EB, and no
-Plotly branding.  All axis label strings should be passed in from
+in the page's own look: Epilogue at 14 px, a clear background so that the paper
+shows through, dotted gridlines, an ink hover box, and no Plotly branding.  All axis label strings should be passed in from
 SWEDISH_LABELS by the calling page.
 """
 
@@ -24,8 +23,7 @@ def get_chart_layout(
 ) -> dict:
     """Return a Plotly layout dict conforming to the Skattekraftspanelen design system.
 
-    Uses Epilogue as the base font, white plot background, navy hover
-    background, dotted Y gridlines, and no Plotly branding (logo, mode bar).
+    No text in a chart is smaller than 14 px.
 
     Args:
         title: Chart title (Swedish, from SWEDISH_LABELS).
@@ -40,22 +38,22 @@ def get_chart_layout(
     return {
         "title": {
             "text": title,
-            "font": {"family": "Epilogue, sans-serif", "size": 15, "color": COLORS["text_primary"]},
+            "font": {"family": "Epilogue, sans-serif", "size": 17, "color": COLORS["text_primary"]},
             "x": 0,
             "xanchor": "left",
         },
         "height": height,
         "font": {
             "family": "Epilogue, sans-serif",
-            "size": 12,
+            "size": 14,
             "color": COLORS["text_primary"],
         },
-        "plot_bgcolor": "#FFFFFF",
-        "paper_bgcolor": "#FFFFFF",
+        "plot_bgcolor": "rgba(0,0,0,0)",
+        "paper_bgcolor": "rgba(0,0,0,0)",
         "xaxis": {
             "title": {
                 "text": xaxis_title,
-                "font": {"size": 11, "color": COLORS["text_secondary"]},
+                "font": {"size": 14, "color": COLORS["text_secondary"]},
             },
             "gridcolor": COLORS["grid"],
             "gridwidth": 1,
@@ -63,28 +61,28 @@ def get_chart_layout(
             "showline": True,
             "linecolor": COLORS["border"],
             "linewidth": 1,
-            "tickfont": {"family": "IBM Plex Mono, monospace", "size": 11, "color": COLORS["text_secondary"]},
+            "tickfont": {"family": "IBM Plex Mono, monospace", "size": 14, "color": COLORS["text_secondary"]},
         },
         "yaxis": {
             "title": {
                 "text": yaxis_title,
-                "font": {"size": 11, "color": COLORS["text_secondary"]},
+                "font": {"size": 14, "color": COLORS["text_secondary"]},
             },
             "gridcolor": COLORS["grid"],
             "gridwidth": 1,
             "griddash": "dot",
             "showline": False,
-            "tickfont": {"family": "IBM Plex Mono, monospace", "size": 11, "color": COLORS["text_secondary"]},
+            "tickfont": {"family": "IBM Plex Mono, monospace", "size": 14, "color": COLORS["text_secondary"]},
         },
         "hoverlabel": {
             "bgcolor": COLORS["primary"],
-            "font_size": 12,
+            "font_size": 14,
             "font_family": "Epilogue, sans-serif",
             "font_color": "#FFFFFF",
         },
         "showlegend": showlegend,
         "legend": {
-            "font": {"size": 11, "color": COLORS["text_secondary"]},
+            "font": {"size": 14, "color": COLORS["text_secondary"]},
             "bgcolor": "rgba(0,0,0,0)",
         },
         "margin": {"l": 48, "r": 16, "t": 48, "b": 40},

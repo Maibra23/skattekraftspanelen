@@ -31,7 +31,7 @@ _BAND_OPTIONS = [band.label for band in reversed(POSITION_BANDS)]
 #: kommuner it selects are the same colour.  The indices are the ramp's own
 #: band cuts: POSITION_SCALE is anchored at 80/90/100/110/130, so entry 4 is
 #: the colour above 110, entry 2 the neutral at the mean, and entry 0 the colour
-#: below 90.  The neutral is near-white, which is invisible on a white card
+#: below 90.  The neutral is near-white, which is invisible on the page
 #: so the swatch carries a hairline border.
 _BAND_LEGEND = [
     (POSITION_SCALE[4], POSITION_BANDS[2].label),

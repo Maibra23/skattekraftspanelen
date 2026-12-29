@@ -62,6 +62,10 @@ SWEDISH_LABELS = {
     "answer_terms": "Begrepp",
     "answer_why_partial": "Modellen förklarar bara en del av läget",
     "answer_why_top": "{driver} väger tyngst",
+    "driver_edu_share": "Utbildningsnivån",
+    "driver_unemployment_rate": "Arbetslösheten",
+    "driver_dependency_ratio": "Försörjningskvoten",
+    "driver_population_growth_pct": "Befolkningstillväxten",
     "answer_why_text": (
         "Avståndet till genomsnittet, uppdelat på det som modellen kan skilja "
         "ut. Samma index som ovan, men för {year}."
@@ -108,7 +112,6 @@ SWEDISH_LABELS = {
         "betyder mer omsorg, och den utförs av dem som är i arbetsför ålder."
     ),
     "age_more_link": "Så har vi räknat",
-    "age_method_title": "Ålder och skattekraft",
     "age_method_intro": (
         "Det sägs ofta att en äldre befolkning urholkar skattekraften. Så här "
         "långt räcker siffrorna för att pröva det."
@@ -188,7 +191,6 @@ SWEDISH_LABELS = {
     "axis_skattekraft": "Skattekraft per invånare (kr)",
     "axis_kommuner_count": "Antal kommuner",
     "chart_historical": "Historisk skattekraft",
-    "chart_distribution_of": "Fördelning: {quantity}",
 
     "th_kommun": "Kommun",
     "th_lan": "Län",
@@ -200,14 +202,19 @@ SWEDISH_LABELS = {
     "var_unemployment": "Öppen arbetslöshet",
     "var_dependency": "Försörjningskvot",
     "var_population": "Befolkningstillväxt",
-    "var_education": "Andel eftergymnasialt utbildade",
+    "var_education": "Utbildningsnivå",
     "var_residual": "Residual (kommunspecifika faktorer)",
 
     # Map
-    "map_title": "Geografisk fördelning",
     "map_click_hint": "Klicka på en kommun i kartan för att få en länk till den.",
     "map_click_link": "Visa {kommun} på första sidan",
-    "map_subtitle": "Välj vad kartan ska visa",
+    "map_heading_position": "{n} av de tio högsta ligger i {lan}",
+    "map_heading_drift": "{up} har stigit mest på fem år, {down} har sjunkit mest",
+    "hist_heading_position": "{n} av {total} kommuner ligger under 100",
+    "hist_heading_drift": "{n} av {total} kommuner har sjunkit på fem år",
+    "hist_empty": "Ingen kommun i urvalet",
+    "national_heading": "Skillnaderna mellan kommuner är stora och ändras långsamt",
+    "figures_expander": "Vad betyder talen?",
 
     # Buttons and actions
     "btn_download_csv": "Ladda ned som CSV",
@@ -231,10 +238,10 @@ SWEDISH_LABELS = {
         "rör den sig? Skillnaderna mellan kommuner är stora, trögrörliga och "
         "mätbara. Modellen förklarar dem, den förutsäger dem inte."
     ),
-    "landing_stat_kommuner": "kommuner",
-    "landing_stat_panel": "år med data",
-    "landing_stat_vars": "variabler i modellen",
-    "landing_stat_identified": "variabler med säker effekt",
+    "landing_stat_kommuner": "Kommuner",
+    "landing_stat_panel": "År med data",
+    "landing_stat_vars": "Variabler i modellen",
+    "landing_stat_identified": "Variabler med säker effekt",
     # The stat strip is four numbers and four one-word labels. "2 mätbara
     # drivkrafter" beside "4 strukturvariabler" is the single most important
     # fact about the model, and it was left for the reader to notice.
@@ -243,28 +250,37 @@ SWEDISH_LABELS = {
         "{years} år med data betyder att underlaget sträcker sig från "
         "{first_year} till {last_year}. {n_vars} strukturvariabler matas in i "
         "modellen: öppen arbetslöshet, försörjningskvot, befolkningstillväxt och "
-        "andel eftergymnasialt utbildade. Av dem är det bara {n_identified} vars "
-        "effekt går att mäta säkert när kommuner jämförs med varandra, nämligen "
-        "utbildningsnivån och arbetslösheten. Övriga ingår som kontroller, och "
-        "deras effekt kan mycket väl vara noll."
+        "utbildningsnivå. Av dem är det bara {n_identified} vars effekt går att "
+        "mäta säkert när kommuner jämförs med varandra, nämligen utbildningsnivån "
+        "och arbetslösheten. Övriga ingår som kontroller, och deras effekt kan "
+        "mycket väl vara noll."
     ),
-    "landing_model_title": "Modellöversikt",
-    "landing_vars_title": "Variabler & koefficienter",
+    "landing_model_title": "{n} av {total} variabler har en säker effekt",
     "landing_pipeline_title": "Så blir statistiken till siffrorna på sidan",
     "landing_nav_title": "Se resultatet",
-    "landing_sources_title": "Källor & metod",
+    "landing_sources_title": "Alla siffror kommer från SCB",
     # Four bare table codes. A reader could not tell which number came from
     # which source, or that the oldest unemployment years are a saved copy.
     "landing_sources_explanation": (
-        "Alla siffror kommer från SCB. Koderna är SCB:s egna namn på "
-        "tabellerna, så att den som vill kan hämta samma underlag själv. "
-        "OE0101 är den beskattningsbara inkomsten per invånare, alltså "
-        "skattekraften, och även SCB:s eget index. BE0101 är folkmängden, "
-        "som ger både befolkningstillväxt och försörjningskvot. AA0003 är "
-        "den öppna arbetslösheten; de äldsta åren finns inte längre kvar hos "
-        "SCB och läses från en sparad kopia i projektet. UF0506 är "
-        "utbildningsnivån i befolkningen."
+        "Koderna är SCB:s egna namn på tabellerna, så att den som vill kan hämta "
+        "samma underlag själv."
     ),
+    "source_oe0101": (
+        "Beskattningsbar inkomst per invånare, alltså skattekraften, och SCB:s "
+        "eget index."
+    ),
+    "source_be0101": (
+        "Folkmängden, som ger både befolkningstillväxt och försörjningskvot."
+    ),
+    "source_aa0003": (
+        "Den öppna arbetslösheten. De äldsta åren finns inte längre kvar hos SCB "
+        "och läses från en sparad kopia i projektet."
+    ),
+    "source_uf0506": "Utbildningsnivån i befolkningen.",
+    "source_be0401": (
+        "SCB:s framskrivning av befolkningen, som avsnittet om ålder bygger på."
+    ),
+    "source_he0110": "Inkomst efter ålder, som också används i avsnittet om ålder.",
 
     # Landing page — section explanations (collapsible)
     "landing_model_explanation": (
@@ -358,21 +374,32 @@ SWEDISH_LABELS = {
     # so "Rensning" and "Estimering" were labels a reader had to guess at.
     "landing_pipeline_explanation": (
         "Ingen siffra på sidan är inmatad för hand. Underlaget går genom fyra "
-        "steg varje gång det uppdateras. Datainsamling hämtar statistiken direkt "
-        "från SCB:s öppna API. Rensning lägger ihop källorna till en tabell med "
-        "en rad per kommun och år, och rättar de kommuner som slagits ihop eller "
-        "delats sedan {first_year}. Estimering skattar modellen och räknar fram "
-        "varje kommuns läge mot den genomsnittliga kommunen. Förklaring delar upp "
-        "det läget på de variabler modellen kan mäta, och redovisar öppet hur "
-        "stor del den inte kan förklara."
+        "steg varje gång det uppdateras."
     ),
     "landing_step_1": "Datainsamling",
     "landing_step_2": "Rensning",
     "landing_step_3": "Estimering",
     "landing_step_4": "Förklaring",
+    "landing_step_1_text": "Statistiken hämtas direkt från SCB:s öppna API.",
+    "landing_step_2_text": (
+        "Källorna läggs ihop till en tabell med en rad per kommun och år. "
+        "Kommuner som slagits ihop eller delats sedan {first_year} rättas."
+    ),
+    "landing_step_3_text": (
+        "Modellen skattas, och varje kommuns läge mot den genomsnittliga kommunen "
+        "räknas fram."
+    ),
+    "landing_step_4_text": (
+        "Läget delas upp på de variabler som modellen kan mäta. Den del som inte "
+        "går att förklara redovisas öppet."
+    ),
 
     # Riksöversikt
-    "chart_ranking_title": "Rangordning",
+    "chart_ranking_title": "Alla {total} kommuner i ordning",
+    "table_scroll_note": (
+        "På en liten skärm går det att dra tabellen i sidled. Kommunens namn står "
+        "kvar."
+    ),
 
     # Kommunjämförelse
     "chart_national_avg": "Genomsnittlig kommun",
@@ -429,6 +456,7 @@ SWEDISH_LABELS = {
         "indexenheter åt vardera hållet."
     ),
     "index_compare_title": "Två mått på samma sak",
+    "index_compare_higher": "Vårt index ligger alltid högre än SCB:s",
     "index_compare_expander": "Varför skiljer sig talen åt?",
     "index_compare_explanation": (
         "Båda mäter kommunen mot ett genomsnitt, men inte mot samma. Vårt är den "
@@ -503,17 +531,15 @@ SWEDISH_LABELS = {
     # correlation they are and what scale they live on. "Sambandet är 0,99"
     # invited reading a rank correlation as a percentage.
     "national_position_summary": (
-        "Skillnaderna mellan kommuner är stora och trögrörliga. Index är "
-        "kommunens skattekraft i procent av genomsnittet för alla 290 "
-        "kommuner, där genomsnittet är 100. {high_name} ligger på "
-        "{high:.0f} och har alltså {high:.0f} procent av "
-        "genomsnittskommunens skattekraft per invånare, {low_name} på "
-        "{low:.0f}. Rangordningen är i praktiken låst: jämför man "
-        "kommunernas inbördes ordning ett år med ordningen året därpå blir "
-        "rangkorrelationen 0,99, på en skala där 1 betyder exakt samma "
-        "ordning och 0 betyder slumpmässig. Över tio år är den 0,93. Det som "
-        "rör sig gör det långsamt, och därför visas förflyttning över fem "
-        "och tio år, inte över ett."
+        "Index är kommunens skattekraft i procent av genomsnittet för alla 290 "
+        "kommuner, där genomsnittet är 100. {high_name} ligger på {high:.0f} och "
+        "har alltså {high:.0f} procent av genomsnittskommunens skattekraft per "
+        "invånare, {low_name} på {low:.0f}. Rangordningen är i praktiken låst: "
+        "jämför man kommunernas inbördes ordning ett år med ordningen året därpå "
+        "blir rangkorrelationen 0,99, på en skala där 1 betyder exakt samma "
+        "ordning och 0 betyder slumpmässig. Över tio år är den 0,93. Det som rör "
+        "sig gör det långsamt, och därför visas förflyttning över fem och tio år, "
+        "inte över ett."
     ),
     # "index 92 av riksgenomsnittet" left the unit implicit and read as a
     # fraction with a missing denominator. The comparison is now spelled out.
@@ -582,8 +608,9 @@ SWEDISH_LABELS = {
         "medan utbildningsandelen rör sig mellan 6 och 61 procent."
     ),
     "axis_beta_sd": "Effekt i indexenheter per standardavvikelse",
-    "vars_table_effect_sd": "Effekt per standardavvikelse",
     "vars_table_ci": "Effekt per standardavvikelse, 95 % KI",
+    "vars_table_effect": "Effekt",
+    "vars_table_interval": "Intervall (95 %)",
     "decomp_contribution_col": "Bidrag för kommunen (indexenheter)",
     "vars_table_identified": "Går att särskilja",
     "identified_yes": "Ja",
@@ -591,8 +618,9 @@ SWEDISH_LABELS = {
         "Nej, intervallet omsluter noll"
     ),
     "vintage_note": (
-        "Position och förflyttning till {position_year} · strukturvariabler "
-        "till {analysis_year} (arbetslöshet är den bindande källan)"
+        "Läge och förflyttning går till {position_year}. Utbildning, arbetslöshet "
+        "och de andra variablerna går till {analysis_year}, eftersom "
+        "arbetslösheten inte finns för senare år."
     ),
     "col_with_year": "{label} ({year})",
 
@@ -621,6 +649,7 @@ SWEDISH_LABELS = {
     "forecast_col": "Prognos {horizon} år",
     "forecast_interval_col": "Intervall",
     "backtest_title": "Prognosens träffsäkerhet",
+    "forecast_heading": "Prognosen är bättre än en gissning, men inte mycket",
     "backtest_lead": (
         "Prognosen är testad mot utfall som den inte fått se: modellen skattas "
         "om vid varje startår och jämförs med vad som faktiskt hände "
@@ -643,8 +672,8 @@ SWEDISH_LABELS = {
     ),
     "backtest_rmse_tooltip": (
         "Genomsnittligt fel i indexenheter när prognosen jämförs med vad som "
-        "faktiskt hände. Lägre är bättre, och talet säger ingenting ensamt: "
-        "det ska läsas mot de två jämförelserna bredvid."
+        "faktiskt hände. Lägre är bättre, och talet säger ingenting ensamt: det "
+        "ska läsas mot de två jämförelserna."
     ),
     "backtest_naive_tooltip": (
         "Samma fel för den enklaste tänkbara prognosen: att varje kommun rör "
@@ -677,8 +706,8 @@ SWEDISH_LABELS = {
         "vore en perfekt träff och 0 ingen alls. Medelfelet blev 1,51 "
         "procentenheter, mot 0,97 för att bara gissa genomsnittet, och de tre "
         "klasserna skilde sig inte åt i utfallet: låg 4,74 %, medel 4,52 %, hög "
-        "4,68 %. Måttet är borttaget från sidorna. Därför står den här rutan "
-        "kvar permanent: om prognosen försämras syns det här."
+        "4,68 %. Måttet är borttaget från sidorna. Därför står de här talen "
+        "alltid med: om prognosen försämras syns det här."
     ),
 
     "within_section_guide_expander": "Hur läser jag tabellen? Med exempel",
@@ -840,11 +869,11 @@ SWEDISH_LABELS = {
         "alla nationella konjunktursvängningar är borträknade."
     ),
     "within_section_spec": (
-        "Primär specifikation: variablerna mäts året före tillväxten (t-1). "
-        "Sambandet är genomgående starkare med ett års fördröjning. För "
-        "arbetslöshet -0,50 mot -0,18 samtidigt, vilket följer av att "
-        "skattekraften publiceras med två års eftersläpning. Den samtida "
-        "specifikationen redovisas som robusthetskontroll."
+        "Variablerna mäts året före tillväxten. Sambandet är genomgående starkare "
+        "så: för arbetslösheten är korrelationen inom kommuner -0,50 med ett års "
+        "fördröjning, mot -0,18 när båda mäts samma år. Det beror på att "
+        "skattekraften publiceras med två års eftersläpning. Modellen som mäter "
+        "allt samma år används som kontroll."
     ),
     "within_section_caveat": (
         "Koefficienterna jämför varje kommun med sig själv över tid. De kan "
@@ -1237,6 +1266,17 @@ def format_index_points(value: float, decimals: int = 1) -> str:
         Formatted string like '+1,2' or '-0,4'.
     """
     return _signed(value, decimals)
+
+_NUMBER_WORDS = (
+    "noll", "en", "två", "tre", "fyra", "fem", "sex",
+    "sju", "åtta", "nio", "tio", "elva", "tolv",
+)
+
+
+def number_word(n: int) -> str:
+    """A small count in words, as Swedish text writes it; from 13 in digits."""
+    return _NUMBER_WORDS[n] if 0 <= n < len(_NUMBER_WORDS) else str(n)
+
 
 def _signed(value: float, decimals: int) -> str:
     """Format a signed number, without producing a negative zero.

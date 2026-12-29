@@ -7,7 +7,8 @@ using data/geo/kommuner.geojson (from okfse/sweden-geojson).  Two layers are
 offered, both on diverging ramps but around different midpoints: relative
 position is centred on the average kommun = 100, five-year drift on zero.  Each layer
 anchors its colours to explicit domain stops, so the neutral colour lands on
-the midpoint exactly rather than halfway along the bar.  Map height is 480 px.
+the midpoint exactly rather than halfway along the bar.  The map opens on
+the whole country.
 build_colormap() and color_for() are public so that a chart showing the same
 quantity can be tinted from the same ramp.  Tooltips show
 municipality name and key metrics.  The map is embedded in Streamlit via
@@ -47,9 +48,10 @@ _TILE_URL = (
 _TILE_ATTRIBUTION = "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ"
 _TILE_MAX_ZOOM = 16
 
-# Map viewport centred on Sweden
-_MAP_CENTER = (63.0, 16.5)
-_MAP_ZOOM_START = 5
+# The whole country, from Skåne to Kiruna, in a map 640 px high.  The centre
+# lies north of the middle of Sweden to leave room for the legend at the top.
+_MAP_CENTER = (63.4, 17.0)
+_MAP_ZOOM_START = 4.6
 
 
 # ---------------------------------------------------------------------------
@@ -309,7 +311,7 @@ def _format_tooltip_columns(df: pd.DataFrame) -> pd.DataFrame:
 def render_choropleth(
     data: pd.DataFrame,
     layer: "str | MapLayer" = "position",
-    height: int = 480,
+    height: int = 640,
     key: str = "kss_choropleth",
 ) -> str | None:
     """Render an interactive Folium choropleth in Streamlit.
@@ -403,14 +405,13 @@ def render_choropleth(
             localize=False,
             sticky=True,
             style=(
-                "background-color: white; "
+                "background-color: #FEFEFC; "
                 "border: 1px solid #ccc; "
-                "border-radius: 4px; "
                 "padding: 8px 12px; "
                 "font-family: Epilogue, sans-serif; "
-                "font-size: 12px; "
-                "color: #1A1A2E; "
-                "box-shadow: 0 2px 6px rgba(0,0,0,0.15);"
+                "font-size: 14px; "
+                "color: #17181A; "
+                "box-shadow: none;"
             ),
         ),
     ).add_to(m)
@@ -465,6 +466,7 @@ def build_base_map() -> folium.Map:
     return folium.Map(
         location=list(_MAP_CENTER),
         zoom_start=_MAP_ZOOM_START,
+        zoom_snap=0.1,
         tiles=_TILE_URL,
         attr=_TILE_ATTRIBUTION,
         max_zoom=_TILE_MAX_ZOOM,
@@ -536,30 +538,26 @@ def _build_responsive_legend(layer: MapLayer) -> str:
             pointer-events: none;
         }}
         .kss-legend {{
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 4px;
+            background: #FEFEFC;
+            border: 1px solid #DEDED9;
             padding: 6px 10px;
-            box-shadow: 0 1px 4px rgba(0,0,0,0.15);
             font-family: Epilogue, system-ui, sans-serif;
-            font-size: 10px;
+            font-size: 14px;
+            line-height: 1.3;
             max-width: 100%;
             box-sizing: border-box;
         }}
         .kss-legend-caption {{
-            color: #1A1A2E;
+            color: #17181A;
             font-weight: 500;
             margin-bottom: 3px;
             text-align: center;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
         }}
         .kss-legend-bar {{
             position: relative;
             height: 8px;
             width: 100%;
             background: linear-gradient(to right, {gradient_stops});
-            border-radius: 2px;
             margin-bottom: 3px;
         }}
         .kss-legend-bar i {{
@@ -567,16 +565,15 @@ def _build_responsive_legend(layer: MapLayer) -> str:
             top: 0;
             bottom: 0;
             width: 1px;
-            background: rgba(26, 26, 46, 0.25);
+            background: rgba(23, 24, 26, 0.25);
         }}
         .kss-legend-bar i.kss-legend-mid {{
-            background: rgba(26, 26, 46, 0.55);
+            background: rgba(23, 24, 26, 0.55);
         }}
         .kss-legend-labels {{
             position: relative;
-            height: 12px;
-            color: #6B7280;
-            font-size: 9px;
+            height: 18px;
+            color: #3A3C40;
         }}
         .kss-legend-labels span {{
             position: absolute;
@@ -588,7 +585,7 @@ def _build_responsive_legend(layer: MapLayer) -> str:
             transform: none;
         }}
         .kss-legend-labels span.kss-mid {{
-            color: #1A1A2E;
+            color: #17181A;
             font-weight: 600;
         }}
     </style>
