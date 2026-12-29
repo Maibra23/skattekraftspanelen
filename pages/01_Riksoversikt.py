@@ -358,7 +358,7 @@ with col_hist:
 
         # The median, which is the fact the reference line hides: on the
         # position layer the distribution is right-skewed, so the typical
-        # kommun sits below riket even though the mean is 100 by construction.
+        # kommun sits below 100 even though the mean is 100 by construction.
         if not hist_values.empty:
             _median = float(hist_values.median())
             fig_hist.add_vline(

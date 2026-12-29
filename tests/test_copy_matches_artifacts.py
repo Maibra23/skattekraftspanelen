@@ -99,7 +99,7 @@ def _attribution(d, kommun):
     row = d.decomposition.loc[kommun]
     return (
         f"{kommun} ligger {_sv(-row['total_gap'])} indexenheter under "
-        f"riksgenomsnittet",
+        f"den genomsnittliga kommunen",
         f"{_sv(-row['contrib_edu_share'])} till utbildningsnivån och "
         f"{_sv(-row['contrib_unemployment_rate'])} till arbetslösheten",
         f"Tillsammans är det {_overshoot(row)}",

@@ -1,6 +1,6 @@
 -- Fråga: hur mycket har genomsnittlig skattekraft vuxit i kronor, och hur mycket av det är prisökningar?
 -- SQL: aggregat per år och FIRST_VALUE för tillväxten sedan första året.
--- README: riksgenomsnittet steg från 162 909 kr till 257 176 kr mellan 2010 och 2027, alltså 58 procent.
+-- README: genomsnittet av de 290 kommunerna steg från 162 909 kr till 257 176 kr mellan 2010 och 2027, alltså 58 procent.
 WITH per_ar AS (
     SELECT year, avg(tax_base_per_capita) AS genomsnitt
     FROM panel

@@ -60,8 +60,8 @@ DIVERGING_SCALE = [
 # This replaced a single-hue sequential ramp on 2026-09-12.  The argument for
 # the sequential ramp was that a diverging palette implies a meaningful
 # midpoint and an index level has none; that was wrong about this index.
-# Riket = 100 is a real midpoint, because the only thing the number says is
-# whether a kommun sits above or below the national average.  What the ramp
+# The mean, 100, is a real midpoint, because the only thing the number says is
+# whether a kommun sits above or below the average kommun.  What the ramp
 # must not do is imply that below is *bad*, which is the retired
 # vulnerability claim, so the endpoints are not red and green.
 #
@@ -78,7 +78,7 @@ POSITION_SCALE = [
     "#6A4C93",
     # Stop 90: light purple, the "under 90" band cut.
     "#B9A5D6",
-    # Stop 100: neutral, riket.
+    # Stop 100: neutral, the average kommun.
     "#EEF0F3",
     # Stop 110: sage, the "over 110" band cut.
     "#A8C4A4",

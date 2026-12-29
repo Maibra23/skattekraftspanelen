@@ -1,6 +1,6 @@
 -- Fråga: vilka fem kommuner ligger närmast en vald kommun i index?
 -- SQL: självjoin, ABS på avståndet och ROW_NUMBER() per vald kommun.
--- Samma urval som sidan Kommunjämförelse gör i Python. Byt namnet för en annan kommun.
+-- Samma urval som första sidan, Din kommun, gör i Python. Byt namnet för en annan kommun.
 WITH senaste AS (
     SELECT * FROM kommun_ar WHERE year = (SELECT max(year) FROM panel)
 )

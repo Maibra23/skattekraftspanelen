@@ -30,7 +30,7 @@ _BAND_OPTIONS = [band.label for band in reversed(POSITION_BANDS)]
 #: Swatches taken from the map's position ramp, so a band pill and the
 #: kommuner it selects are the same colour.  The indices are the ramp's own
 #: band cuts: POSITION_SCALE is anchored at 80/90/100/110/130, so entry 4 is
-#: the colour above 110, entry 2 the neutral at riket, and entry 0 the colour
+#: the colour above 110, entry 2 the neutral at the mean, and entry 0 the colour
 #: below 90.  The neutral is near-white, which is invisible on a white card
 #: so the swatch carries a hairline border.
 _BAND_LEGEND = [

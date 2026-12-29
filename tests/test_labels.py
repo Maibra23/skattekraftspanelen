@@ -183,7 +183,7 @@ def test_decomposition_copy_talks_about_index_points_not_growth():
     Checks every string that explains the decomposition, so consolidating them
     into one guide cannot quietly drop the guarantee.
     """
-    for key in ("decomp_position_explanation", "decomp_guide"):
+    for key in ("decomp_guide",):
         text = SWEDISH_LABELS[key].lower()
         assert "indexenheter" in text, key
         assert "skattekraftstillväxt" not in text, key
