@@ -245,7 +245,17 @@ with col_map:
             horizontal=True,
         )
         active_layer = resolve_layer(_layer_label)
-        render_choropleth(map_df, layer=active_layer)
+        _clicked = render_choropleth(map_df, layer=active_layer)
+        # The map cannot be reached by keyboard. The search on the first page can.
+        _chosen = position_df[position_df["kommun_kod"] == _clicked]
+        if _chosen.empty:
+            st.caption(SWEDISH_LABELS["map_click_hint"])
+        else:
+            st.page_link(
+                "app.py",
+                label=SWEDISH_LABELS["map_click_link"].format(kommun=_chosen.iloc[0]["kommun_name"]),
+                query_params={"kommun": _clicked},
+            )
         st.html(
             '<div class="shai-explanation">'
             + SWEDISH_LABELS[f"map_legend_{active_layer.key}_full"]

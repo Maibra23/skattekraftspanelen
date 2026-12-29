@@ -311,7 +311,7 @@ def render_choropleth(
     layer: "str | MapLayer" = "position",
     height: int = 480,
     key: str = "kss_choropleth",
-) -> None:
+) -> str | None:
     """Render an interactive Folium choropleth in Streamlit.
 
     The colour scale comes from the selected layer, and the layers do not share
@@ -325,11 +325,14 @@ def render_choropleth(
         layer: A MAP_LAYERS key, a layer's Swedish label, or a MapLayer.
         height: Map height in pixels.
         key: Streamlit component key for st_folium.
+
+    Returns:
+        The code of the kommun that was clicked last, or None.
     """
     map_layer = layer if isinstance(layer, MapLayer) else resolve_layer(layer)
     if not _GEOJSON_PATH.exists():
         st.warning(SWEDISH_LABELS["choropleth_missing_geojson"])
-        return
+        return None
 
     geojson = _load_geojson()
 
@@ -429,15 +432,19 @@ def render_choropleth(
     """
     m.get_root().html.add_child(folium.Element(hide_selection_css))
 
-    # Render in Streamlit (feature_group_to_add=[] prevents selection rectangle)
-    st_folium(
+    # Render in Streamlit (feature_group_to_add=[] prevents selection rectangle).
+    # Only a click on a kommun is sent back, so panning and zooming never rerun
+    # the page.
+    state = st_folium(
         m,
         height=height,
         use_container_width=True,
         key=key,
-        returned_objects=[],
+        returned_objects=["last_active_drawing"],
         feature_group_to_add=[],
     )
+    clicked = (state or {}).get("last_active_drawing")
+    return _extract_kommun_kod(clicked) if clicked else None
 
 
 # ---------------------------------------------------------------------------

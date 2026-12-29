@@ -205,6 +205,8 @@ SWEDISH_LABELS = {
 
     # Map
     "map_title": "Geografisk fördelning",
+    "map_click_hint": "Klicka på en kommun i kartan för att få en länk till den.",
+    "map_click_link": "Visa {kommun} på första sidan",
     "map_subtitle": "Välj vad kartan ska visa",
 
     # Buttons and actions
