@@ -55,7 +55,7 @@ _EXPECTED_COMMUNES: int = 290
 # Coverage runs through the latest year SCB publishes.  Skattekraft for a
 # budget year is released the preceding December, so 2026 has been available
 # since December 2025.  See METHODOLOGY §13.4 finding F2.
-_DEFAULT_YEARS: list[int] = list(range(2010, 2027))
+_DEFAULT_YEARS: list[int] = list(range(2010, 2028))
 
 # Known ContentsCode for "skattekraft per invånare"; verified at runtime via
 # metadata call.  Updated from legacy '000001LB' to 'OE0101A0' (current SCB API).
@@ -125,7 +125,7 @@ def fetch_skattekraft(
     actually needs to be fetched from the API, not when loading from cache.
 
     Args:
-        years: List of integer years to include.  Defaults to 2010–2026.
+        years: List of integer years to include.  Defaults to 2010–2027.
         force_refresh: If True, ignore the cache and re-fetch from the API.
 
     Returns:

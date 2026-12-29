@@ -17,6 +17,7 @@ Page sections (in order):
 All Swedish strings come from SWEDISH_LABELS in src/ui/labels.py.
 """
 
+import json
 from datetime import datetime
 from pathlib import Path
 
@@ -51,9 +52,10 @@ from src.ui.css import COLORS, inject_css  # noqa: E402
 from src.ui.labels import (  # noqa: E402
     SWEDISH_LABELS,
     format_effect,
+    format_index,
     format_interval,
 )
-from src.ui.answer import inject_answer_css  # noqa: E402
+from src.ui.answer import facts_html, inject_answer_css  # noqa: E402
 from src.ui.topbar import render_top  # noqa: E402
 
 # ---------------------------------------------------------------------------
@@ -520,6 +522,54 @@ with st.container(border=True):
 
     with st.expander(SWEDISH_LABELS["within_section_guide_expander"]):
         st.markdown(SWEDISH_LABELS["within_section_guide"])
+
+# ---------------------------------------------------------------------------
+# Section 4b: Age and skattekraft
+# ---------------------------------------------------------------------------
+
+_AGE_PATH = _ARTIFACTS_DIR / "age_summary.json"
+if _AGE_PATH.exists():
+    _age = json.loads(_AGE_PATH.read_text(encoding="utf-8"))
+    with st.container(border=True):
+        st.html(
+            card_header(
+                SWEDISH_LABELS["age_method_title"],
+                help_terms=("framskrivning", "forsorjningskvot", "konfidensintervall"),
+            )
+        )
+        for _key in ("age_method_intro", "age_method_raw"):
+            _text = SWEDISH_LABELS[_key].format(
+                few=format_index(_age["index_fewest_older"]), many=format_index(_age["index_most_older"])
+            )
+            st.html(f'<div class="shai-explanation">{_text}</div>')
+        # A list and not a table: on a phone a table hides its last column,
+        # and here the last column is the whole point.
+        st.html(
+            facts_html(
+                [
+                    (
+                        SWEDISH_LABELS[f"age_method_row_{k}"],
+                        SWEDISH_LABELS["age_method_value"].format(
+                            effect=format_effect(_age[k]["effect"]),
+                            interval=format_interval(_age[k]["low"], _age[k]["high"]),
+                        ),
+                    )
+                    for k in ("raw", "adjusted")
+                ]
+            )
+        )
+        st.html(f'<div class="shai-explanation">{SWEDISH_LABELS["age_method_unit"]}</div>')
+        for _key in ("age_method_verdict", "age_method_income", "age_method_pressure", "age_method_limits"):
+            _text = SWEDISH_LABELS[_key].format(
+                ratio=f"{_age['income_65'] / _age['income_20_64'] * 100:.0f}",
+                year=_age["model_year"], target=_age["target_year"],
+                effect=f"{_age['age_effect_pct']:.1f}".replace(".", ","),
+                dep_now=f"{_age['dependency_now']:.2f}".replace(".", ","),
+                dep_then=f"{_age['dependency_then']:.2f}".replace(".", ","),
+                oldest=f"{_age['change_pct']['oldest']:.0f}", work=f"{_age['change_pct']['work']:.0f}",
+                fewer=_age["kommuner_fewer_working"], total=_age["n_kommuner"],
+            )
+            st.html(f'<div class="shai-explanation">{_text}</div>')
 
 # ---------------------------------------------------------------------------
 # Section 5: Pipeline steps

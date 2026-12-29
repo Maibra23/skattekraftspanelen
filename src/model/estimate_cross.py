@@ -75,7 +75,7 @@ X_VARS: list[str] = [
 ]
 
 #: Unemployment ends in 2024, so the complete-case panel does too. Position
-#: alone runs to 2026; this model cannot. See artifacts/data_provenance.json.
+#: alone runs to 2027; this model cannot. See artifacts/data_provenance.json.
 LATEST_YEAR: int = analysis_year()
 
 #: Four years is enough to show the intervals overlap and the signs hold,

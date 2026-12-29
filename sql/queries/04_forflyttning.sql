@@ -1,6 +1,6 @@
 -- Fråga: hur många kommuner tappade i index fast skattekraften i kronor ökade?
 -- SQL: LAG(..., 5) för femårsförändringen och FILTER-aggregat.
--- README: 2021 till 2026 ökade skattekraften i kronor i alla 290 kommuner, men 173 sjönk i index.
+-- README: 2022 till 2027 ökade skattekraften i kronor i alla 290 kommuner, men 167 sjönk i index.
 WITH femar AS (
     SELECT kommun_kod, year,
            vart_index_oviktat  - LAG(vart_index_oviktat, 5)  OVER w AS indexforandring,

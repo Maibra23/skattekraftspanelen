@@ -30,6 +30,7 @@ from src.ui.labels import (  # noqa: E402
     POSITION_BANDS,
     SWEDISH_LABELS,
     classify_position,
+    format_change,
     format_index,
     format_index_fine,
     format_index_points,
@@ -59,6 +60,7 @@ def _load() -> dict[str, pd.DataFrame]:
     panel = pd.read_parquet(_PANEL_PATH)
     coefs = pd.read_parquet(_ARTIFACTS_DIR / "coefficients_cross.parquet")
     forecast_path = _ARTIFACTS_DIR / "forecast.parquet"
+    age_path = _ARTIFACTS_DIR / "age.parquet"
     return {
         "position": pd.read_parquet(_ARTIFACTS_DIR / "position.parquet"),
         "decomposition": pd.read_parquet(_ARTIFACTS_DIR / "decomposition_cross.parquet"),
@@ -66,6 +68,7 @@ def _load() -> dict[str, pd.DataFrame]:
         "panel": panel,
         # Absent when the forecast failed its backtest, which is supported.
         "forecast": pd.read_parquet(forecast_path) if forecast_path.exists() else pd.DataFrame(),
+        "age": pd.read_parquet(age_path) if age_path.exists() else pd.DataFrame(),
     }
 
 
@@ -412,6 +415,38 @@ with st.container(key="kb_body"):
             )
         )
         _terms("arbetsloshet", "utbildning", "tva_genomsnitt")
+
+    # --- Age, and what it does not say ---------------------------------------
+    if not data["age"].empty:
+        age = data["age"].set_index("kommun_kod").loc[kod]
+        target = int(age["target_year"])
+        seventh, eighth = st.columns([7, 5], gap="large")
+        with seventh:
+            work = round(age["change_work"])
+            ending = "other" if age["change_oldest"] < 1 else ("fewer" if work < 0 else "more" if work > 0 else "same")
+            _heading(
+                L[f"age_title_{ending}"].format(target=target),
+                L["age_text"].format(base=int(age["base_year"]), target=target),
+            )
+            st.html(
+                answer.why_html(
+                    [
+                        (L[f"age_{group}"], float(age[f"change_{group}"]), format_change(age[f"change_{group}"]), True)
+                        for group in ("young", "work", "older", "oldest")
+                    ]
+                )
+            )
+        with eighth:
+            _heading(
+                L["age_meaning_title"],
+                L["age_meaning_share"].format(
+                    now=f"{age['share_65_now']:.0f}", then=f"{age['share_65_then']:.0f}", target=target
+                ),
+            )
+            st.html(f'<p class="kb-p">{L["age_meaning_text"]}</p>')
+            with st.container(key="kb_age"):
+                st.page_link("pages/03_Metod.py", label=L["age_more_link"])
+            _terms("framskrivning", "forsorjningskvot")
 
 with st.container(key="kb_foot"):
     left, right = st.columns([7, 5], gap="large")

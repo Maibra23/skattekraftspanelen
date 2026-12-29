@@ -1,6 +1,6 @@
 -- Fråga: vilka kommuner har högst och lägst skattekraft senaste året?
 -- SQL: två ROW_NUMBER()-fönster och QUALIFY.
--- README (2026): Danderyd 517 000 kr per invånare (index 208), Högsby 198 000 kr (index 80).
+-- README (2027): Danderyd 542 000 kr per invånare (index 211), Högsby 207 000 kr (index 81).
 SELECT kommun_name, lan_name,
        round(tax_base_per_capita, -3)  AS kronor_per_invanare,
        round(vart_index_oviktat)       AS index

@@ -27,7 +27,7 @@ country; it is not a statement about its tax base shrinking, and the two are
 routinely confused.
 
 Position needs skattekraft only, so this module covers the panel's full range
-(2010–2026) rather than stopping at ``complete_case_max_year``. The
+(2010–2027) rather than stopping at ``complete_case_max_year``. The
 unemployment gap that caps the model at 2024 is irrelevant here.
 
 Writes ``artifacts/position.parquet``.

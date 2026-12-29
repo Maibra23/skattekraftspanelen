@@ -6,7 +6,7 @@ Det här projektet mäter var Sveriges 290 kommuner står i skattekraft mot riks
 
 **Innehåll:** [Frågor projektet svarar på](#frågor-projektet-svarar-på) · [Så läser du siffrorna](#så-läser-du-siffrorna) · [Snabbstart](#snabbstart) · [Modell](#modell) · [Datakällor](#datakällor) · [Två index](#två-index-som-inte-får-blandas) · [Regenerera datan](#regenerera-datan) · [SQL](#sql-och-kommundatabasen) · [Vad testerna garanterar](#vad-testerna-garanterar) · [Begränsningar](#begränsningar) · [Felsökning](#felsökning)
 
-**Varför?** Skattekraften varierar enormt: 2026 hade Danderyd 517 000 kr per invånare medan Högsby, den lägsta kommunen, hade 198 000 kr, alltså index 208 respektive 80.
+**Varför?** Skattekraften varierar enormt: 2027 hade Danderyd 542 000 kr per invånare medan Högsby, den lägsta kommunen, hade 207 000 kr, alltså index 211 respektive 81.
 
 ---
 
@@ -32,11 +32,11 @@ Varje fråga med vägen till svaret i dashboarden.
 
 Fem begrepp räcker för att läsa hela dashboarden. Den fullständiga ordlistan finns i appen.
 
-* **Index.** Kommunens skattekraft i procent av genomsnittet. **100 = genomsnittet.** Index 80 betyder 80 procent av genomsnittlig skattekraft, index 208 drygt dubbelt.
+* **Index.** Kommunens skattekraft i procent av genomsnittet. **100 = genomsnittet.** Index 80 betyder 80 procent av genomsnittlig skattekraft, index 211 drygt dubbelt.
 * **Indexenheter.** Enheten för skillnaden mellan två indextal. Från 80 till 84 är fyra indexenheter. Det är inte procent.
-* **Förflyttning.** Hur mycket indexet ändrats under en period. **Ett minustal betyder inte att skattekraften minskat** — mellan 2021 och 2026 ökade skattekraften i kronor i samtliga 290 kommuner, men 173 av dem sjönk ändå i index, eftersom de övriga växte snabbare.
+* **Förflyttning.** Hur mycket indexet ändrats under en period. **Ett minustal betyder inte att skattekraften minskat** — mellan 2022 och 2027 ökade skattekraften i kronor i samtliga 290 kommuner, men 167 av dem sjönk ändå i index, eftersom de övriga växte snabbare.
 * **Konfidensintervall.** Spannet det sanna värdet rimligen ligger inom. **Omsluter intervallet noll går effekten inte att skilja från slumpen**, och variabeln redovisas som kontroll i stället för som drivkraft.
-* **Inflation.** Index och förflyttning är **opåverkade av inflation**: kommunen och genomsnittet räknas alltid om i samma års kronor, så prisökningar tar ut sig själva. Detsamma gäller panelmodellen, vars årseffekter absorberar allt som är gemensamt för riket ett givet år. Det enda stället där nominella kronor visas är den historiska trenden i Kommunjämförelse, och där är en del av lutningen prisökningar: riksgenomsnittet steg från 162 909 kr till 248 378 kr mellan 2010 och 2026, alltså 52 procent.
+* **Inflation.** Index och förflyttning är **opåverkade av inflation**: kommunen och genomsnittet räknas alltid om i samma års kronor, så prisökningar tar ut sig själva. Detsamma gäller panelmodellen, vars årseffekter absorberar allt som är gemensamt för riket ett givet år. Det enda stället där nominella kronor visas är den historiska trenden på kommunsidan, och där är en del av lutningen prisökningar: riksgenomsnittet steg från 162 909 kr till 257 176 kr mellan 2010 och 2027, alltså 58 procent.
 
 ---
 
@@ -63,7 +63,7 @@ Dashboarden läser bara förberäknade filer i `artifacts/` och rör aldrig SCB:
 SCB PxWeb API
   └─→ data/raw/*.json                    cachade svar, återanvänds i 7 dagar
       └─→ harmonisering + härledda variabler
-          └─→ data/processed/panel.parquet          290 kommuner × 17 år
+          └─→ data/processed/panel.parquet          290 kommuner × 18 år
               └─→ src/model/       läge, tvärsnitt, panel, prognos
                   └─→ artifacts/*.parquet
                       └─→ Streamlit läser BARA artifacts/
@@ -125,12 +125,16 @@ Femårig förflyttning i relativ position, inte ettårig tillväxt — den senar
 
 | Mått | Värde |
 | --- | --- |
-| Rangkorrelation (Spearman) | +0,33 |
-| Medelfel (RMSE) | 2,11 indexenheter |
-| Jämförelse: gissa genomsnittet | 2,35 |
-| Jämförelse: anta att trenden fortsätter | 2,98 |
-| Intervallets täckning | 81 % uppmätt mot 80 % nominellt |
-| Efterhandstest | 7 startår, 2 030 kommunår |
+| Rangkorrelation (Spearman) | +0,31 |
+| Medelfel (RMSE) | 2,09 indexenheter |
+| Jämförelse: gissa genomsnittet | 2,29 |
+| Jämförelse: anta att trenden fortsätter | 2,94 |
+| Intervallets täckning | 82 % uppmätt mot 80 % nominellt |
+| Efterhandstest | 8 startår, 2 320 kommunår |
+
+### 4. Ålder och skattekraft
+
+Urholkar en äldre befolkning skattekraften? Kommuner med många äldre ligger lägre, 6,8 indexenheter per standardavvikelse. När utbildning, arbetslöshet och befolkningstillväxt räknas med återstår 1,0, och intervallet omsluter noll. Trycket märks i stället på antalet som är 80 år eller äldre, som väntas öka med 40 procent till 2040, medan antalet mellan 20 och 64 år ökar med 3,5 procent. Avsnittet är beskrivande och påverkar inte modellen ovan. Metod och begränsningar finns i `docs/METHODOLOGY.md` §14.
 
 Se [docs/METHODOLOGY.md](docs/METHODOLOGY.md) för fullständig metodbeskrivning, robusthetsanalyser och beslutslogg.
 
@@ -140,17 +144,19 @@ Se [docs/METHODOLOGY.md](docs/METHODOLOGY.md) för fullständig metodbeskrivning
 
 ## Datakällor
 
-Panelen är **ojämn i toppen**: källorna slutar olika år. Position och förflyttning behöver bara skattekraft och går därför till 2026, medan modellen stannar vid det senaste året där alla fyra variabler finns.
+Panelen är **ojämn i toppen**: källorna slutar olika år. Position och förflyttning behöver bara skattekraft och går därför till 2027, medan modellen stannar vid det senaste året där alla fyra variabler finns.
 
 | Källa | Tabell-ID | Variabel | Period i panelen |
 | --- | --- | --- | --- |
-| SCB Statistikdatabasen | OE0101 | Skattekraft per invånare, samt SCB:s eget index | 2010–2026 |
+| SCB Statistikdatabasen | OE0101 | Skattekraft per invånare, samt SCB:s eget index | 2010–2027 |
 | SCB Statistikdatabasen | BE0101 | Folkmängd (ålder, kön) | 2010–2025 |
 | SCB Statistikdatabasen | UF0506 | Utbildningsnivå | 2010–2025 |
 | SCB Statistikdatabasen | AA0003 | Öppen arbetslöshet (STATIV) | 2010–2024 |
+| SCB Statistikdatabasen | BE0401 | Framskrivning av folkmängden per ålder | 2024 och 2040, utanför panelen |
+| SCB Statistikdatabasen | HE0110 | Inkomst per ålder, hela landet | 2024, utanför panelen |
 | okfse/sweden-geojson | . | Kommungränser (GeoJSON) | 2024 |
 
-**Datan i repot hämtades 2026-09-07.** `artifacts/data_provenance.json` är källan till vilka år varje variabel täcker; läs den via `src/provenance.py` i stället för att anta `max(panel.year)`. Arbetslöshetsstatistiken är den bindande källan och släpar mest, så det är den som avgör vilket år modellen kan skattas på.
+**Datan i repot hämtades 2026-12-29.** `artifacts/data_provenance.json` är källan till vilka år varje variabel täcker; läs den via `src/provenance.py` i stället för att anta `max(panel.year)`. Arbetslöshetsstatistiken är den bindande källan och släpar mest, så det är den som avgör vilket år modellen kan skattas på.
 
 > **Reproducerbarhet, en känd inskränkning.** SCB drog in hela arkivgruppen `AA0003X` under 2026. Öppen arbetslöshet för **2010–2021 går inte längre att hämta från SCB via någon väg** och läses i stället från en incheckad ögonblicksbild, `data/lookup/unemployment_2010_2021.csv`. 2022 och framåt hämtas fortfarande live. Se METHODOLOGY §8.1, §12.6 och §13.1.
 

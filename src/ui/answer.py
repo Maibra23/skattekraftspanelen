@@ -87,6 +87,9 @@ _CSS = """
 .kb-county div>span:last-child{text-align:right}
 .st-key-kb_peers button{justify-content:flex-start;padding:0;min-height:44px}
 .st-key-kb_peers button p{font-weight:600;text-decoration:underline;text-underline-offset:.2em;text-decoration-color:%(muted)s}
+.st-key-kb_age a{padding-inline:0}.st-key-kb_age a p{color:%(ink)s;font-weight:600;text-decoration:underline;text-underline-offset:.2em}
+.stHtml .kb-list li{flex-wrap:wrap;column-gap:16px;row-gap:0;padding-block:8px}
+.kb-list li>span:last-child{flex:none;margin-left:auto;text-align:right}
 .kb-foot-h{font-size:clamp(24px,2.4vw,34px);font-weight:700;line-height:1.08;letter-spacing:-.04em;color:%(paper)s;max-width:22ch;margin:0}
 .kb-foot-p{font-size:17px;line-height:1.55;color:%(paper)s;max-width:56ch;margin:0}
 .kb-legend{display:flex;flex-wrap:wrap;gap:8px 24px;list-style:none;margin:8px 0 0;padding:0;font-size:15px;color:%(ink_2)s}
@@ -144,7 +147,7 @@ def strip_html(
     )
 
 
-def why_html(rows: list[tuple[str, float, str, bool]], total_label: str, total: str) -> str:
+def why_html(rows: list[tuple[str, float, str, bool]], total_label: str = "", total: str = "") -> str:
     """Diverging bars. Rows are (name, value, formatted value, identified)."""
     top = max(1.0, *(abs(value) for _, value, _, _ in rows))
     out = []
@@ -156,9 +159,10 @@ def why_html(rows: list[tuple[str, float, str, bool]], total_label: str, total: 
             f'<div><div class="t"><span>{escape(name)}</span><span class="kb-num">{escape(shown)}</span></div>'
             f'<div class="kb-bar"><i style="left:{left:.1f}%;width:{width:.1f}%;background:{colour}"></i><u></u></div></div>'
         )
-    out.append(
-        f'<div class="t"><span>{escape(total_label)}</span><span class="kb-num">{escape(total)}</span></div>'
-    )
+    if total_label:
+        out.append(
+            f'<div class="t"><span>{escape(total_label)}</span><span class="kb-num">{escape(total)}</span></div>'
+        )
     return f'<div class="kb-why">{"".join(out)}</div>'
 
 

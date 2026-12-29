@@ -76,7 +76,7 @@ Since 2026-09-07 the **primary** version of this equation carries the RHS variab
 ### 2.3 Sample
 
 * **Cross-sectional units:** 290 kommuner (all Swedish municipalities, 2024 boundaries)
-* **Time period:** 2010 to 2026 (17 years, annual)
+* **Time period:** 2010 to 2027 (18 years, annual)
 * **Total observations:** 4 930 (**unbalanced** — see 2.3.1)
 * **Estimation sample:** 2010 to 2024, where all four structural variables exist
 * **Lag for growth variables:** 2010 growth requires 2009 levels for skattekraft and population; ensure fetch covers 2009 even though 2009 is dropped from the regression sample.
@@ -87,7 +87,7 @@ The four SCB sources refresh on different cadences and no longer share an end ye
 
 | Source | Variables | Coverage |
 |---|---|---|
-| OE0101 skattekraft | `tax_base_per_capita`, `tax_base_growth_pct`, `tax_base_index_riket` | 2010–**2026** |
+| OE0101 skattekraft | `tax_base_per_capita`, `tax_base_growth_pct`, `tax_base_index_riket` | 2010–**2027** |
 | BE0101 befolkning | `dependency_ratio`, `population`, `population_growth_pct` | 2010–**2025** |
 | UF0506 utbildning | `edu_share` | 2010–**2025** |
 | AA0003 arbetslöshet | `unemployment_rate` | 2010–**2024** |
@@ -96,19 +96,19 @@ Truncating every source to the shortest would discard the newest skattekraft, wh
 
 `PanelOLS` tolerates unbalanced panels and the estimation `.dropna()` reduces the sample to complete cases, so the model is fit on 2010–2024 exactly as before.
 
-**Any analysis needing all four structural variables must read `complete_case_max_year` from `artifacts/data_provenance.json` rather than assuming `max(panel.year)`.** That file records each source's coverage and is regenerated on every pipeline run. Assuming the panel's own maximum year would silently use 2026, where three of the four variables are null.
+**Any analysis needing all four structural variables must read `complete_case_max_year` from `artifacts/data_provenance.json` rather than assuming `max(panel.year)`.** That file records each source's coverage and is regenerated on every pipeline run. Assuming the panel's own maximum year would silently use 2027, where three of the four variables are null.
 
-#### 2.3.2 Data status as of 2026-09-07, and when it changes
+#### 2.3.2 Data status as of 2026-12-29, and when it changes
 
 | Variables | Complete through | Constraint |
 |---|---|---|
-| skattekraft, growth, SCB index | **2026** | none — SCB publishes this two years ahead |
+| skattekraft, growth, SCB index | **2027** | none — SCB publishes this two years ahead |
 | dependency ratio, population, population growth | **2025** | 2026 population does not exist until Feb 2027 |
 | education share | **2025** | 2026 education does not exist until 2027 |
 | unemployment | **2024** | **the binding constraint** — see below |
 | **all five together** | **2024** | `complete_case_max_year` |
 
-**Why skattekraft is ahead is not an accident, and it is not a forecast.** Because of the t−2 rule (7.6), the tax base for year *t* is set from income in *t−2*: the 2026 figure reflects **2024 income**. It is a decided, published amount, not a projection. This also means pairing 2026 skattekraft with hypothetical 2026 values of the other variables would be pairing 2024 income with 2026 conditions — the ragged tail reflects the real structure of these statistics rather than a gap to be closed.
+**Why skattekraft is ahead is not an accident, and it is not a forecast.** Because of the t−2 rule (7.6), the tax base for year *t* is set from income in *t−2*: the 2027 figure reflects **2025 income**. It is a decided, published amount, not a projection. This also means pairing 2027 skattekraft with hypothetical 2027 values of the other variables would be pairing 2025 income with 2027 conditions — the ragged tail reflects the real structure of these statistics rather than a gap to be closed.
 
 **The unemployment gap closes around February 2027.** `AA0003B/IntGr1KomUtbBAS` was last updated 2026-02-13 carrying 2022–2024, so the annual STATIV refresh appears to land in February. Until then no municipal open-unemployment figure for 2025 exists at SCB.
 
@@ -247,9 +247,9 @@ The forecast lost to guessing the national mean by 55 %, and the risk classes di
 
 | | RMSE | Spearman ρ |
 |---|---|---|
-| **drift model** | **2.112** | **+0.329** |
-| naive constant mean | 2.349 | +0.007 |
-| persistence ("the trend continues") | 2.978 | +0.156 |
+| **drift model** | **2.092** | **+0.312** |
+| naive constant mean | 2.294 | +0.005 |
+| persistence ("the trend continues") | 2.943 | +0.147 |
 
 ### 3.5 The five-year drift forecast, and the harness that gates it
 
@@ -259,15 +259,15 @@ The forecast lost to guessing the national mean by 55 %, and the risk classes di
 
 **Estimation.** Drift over [t−5, t] regressed on the four structural variables as they stood at t−5, then applied to today's values. Fitted in `src/model/forecast.py`.
 
-**Scoring.** `src/model/backtest.py` refits at every origin year on data truncated to that year, predicts five years ahead, and scores against the realised outcome. Seven origins (2015–2021), N = 2 030. Leakage is asserted by tests, not assumed: the training frame never extends past its origin, features come only from the origin year, and no outcome is read from the years in between.
+**Scoring.** `src/model/backtest.py` refits at every origin year on data truncated to that year, predicts five years ahead, and scores against the realised outcome. Eight origins (2015–2022), N = 2 320. Leakage is asserted by tests, not assumed: the training frame never extends past its origin, features come only from the origin year, and no outcome is read from the years in between.
 
-**Benchmarks are mandatory in every report.** Two of them. The plan required the naive constant mean; for a *drift* target that benchmark is nearly vacuous, because drift averages to zero, so the naive prediction is zero and has no correlation with anything by construction. **Persistence** — assume the last five years repeat — is the benchmark that bites, at ρ = +0.156.
+**Benchmarks are mandatory in every report.** Two of them. The plan required the naive constant mean; for a *drift* target that benchmark is nearly vacuous, because drift averages to zero, so the naive prediction is zero and has no correlation with anything by construction. **Persistence** — assume the last five years repeat — is the benchmark that bites, at ρ = +0.147.
 
-**Intervals come from the backtest's own errors**, never from the regression's nominal standard error. A nominal interval describes uncertainty about the fitted line; what a reader needs is uncertainty about an unseen kommun five years out. Nominal 80 % coverage, measured **81 %** at an origin whose errors did not set the quantiles.
+**Intervals come from the backtest's own errors**, never from the regression's nominal standard error. A nominal interval describes uncertainty about the fitted line; what a reader needs is uncertainty about an unseen kommun five years out. Nominal 80 % coverage, measured **82 %** at an origin whose errors did not set the quantiles.
 
 **The gate is enforced in code.** `build_forecast` raises `ForecastRejected` and writes nothing when out-of-sample Spearman falls below 0.25. A project without a forward-looking number is a supported outcome, not a failure; leaving that decision to a reader's discipline is how the previous forecast shipped.
 
-**Honest reading of the result.** ρ = 0.33 is modest. It means the ordering between kommuner remains largely unpredictable and the intervals are wide — Överkalix's five-year forecast is −1.30 index points with an interval of [−3.82, +1.01], which spans zero. The dashboard prints that interval beside the point estimate rather than hiding it.
+**Honest reading of the result.** ρ = 0.31 is modest. It means the ordering between kommuner remains largely unpredictable and the intervals are wide — Överkalix's five-year forecast is −1.30 index points with an interval of [−3.82, +1.01], which spans zero. The dashboard prints that interval beside the point estimate rather than hiding it.
 
 ---
 
@@ -495,7 +495,7 @@ No series in this project is deflated. That matters far less than it sounds, bec
 | FE panel | nominal growth, but `time_effects=True` | **none in the betas**: gamma_t absorbs whatever is common to all kommuner in a year, inflation included |
 | Skattekraft in kronor, on the trend chart | raw SEK per capita | **the only exposed surface** |
 
-The trend chart is therefore the one place a reader can be misled: the unweighted national mean rose from 162 909 kr in 2010 to 248 378 kr in 2026, **+52 %**, and a kommun whose real tax base was flat still shows a rising line. `SWEDISH_LABELS["explain_trend_text"]` states this beside the chart, and points the reader at the index chart above it, which is inflation-neutral.
+The trend chart is therefore the one place a reader can be misled: the unweighted national mean rose from 162 909 kr in 2010 to 257 176 kr in 2027, **+58 %**, and a kommun whose real tax base was flat still shows a rising line. `SWEDISH_LABELS["explain_trend_text"]` states this beside the chart, and points the reader at the index chart above it, which is inflation-neutral.
 
 Deflating was considered and not done. It would require a fifth SCB source (KPI, PR0101), a base-year choice, and a deflator column through the panel, to change one chart out of roughly a dozen surfaces while complicating the four-variable framing the rest of the project rests on. Disclosure is the proportionate treatment; if a real series is ever wanted, add it as a second line on that chart rather than replacing the nominal one, because kronor as published are what a kommun's accounts actually show.
 
@@ -512,10 +512,11 @@ The project's own statistics treat all 290 kommuner equally regardless of popula
 | Denominator | unweighted mean of the 290 kommuner | population-weighted riksmedelvärde |
 | 2024 denominator | 230 660 SEK | 251 437 SEK |
 | 2026 denominator | 248 378 SEK | 270 969 SEK |
+| 2027 denominator | 257 176 SEK | see SCB, table SkatteKraft, region 00 |
 | Rounding | unrounded | whole percent |
 | Mean across the 290 kommuner | exactly 100 by construction | **91.7** |
 
-Because the weighted denominator is the larger one, **our index exceeds SCB's for every single kommun-year** — mean +7.02 index points, minimum +4.52, maximum +17.56. Danderyd 2026 reads 208 on ours and 191 on SCB's. Neither is wrong; they answer different questions.
+Because the weighted denominator is the larger one, **our index exceeds SCB's for every single kommun-year** — mean +7.09 index points, minimum +4.52, maximum +17.79. Danderyd 2027 reads 211 on ours and 193 on SCB's. Neither is wrong; they answer different questions.
 
 The two correlate at Pearson 0.9967 and Spearman 0.9911, so rankings barely differ — but a *level* quoted from one and compared to a level from the other is simply an error, and a reader who checks our figure against Regionfakta will find a discrepancy that has nothing to do with data quality. The dashboard therefore shows both, labels each with its denominator, states the offset in words, and plots all 290 kommuner against the 45° line so the systematic nature is visible rather than asserted.
 
@@ -832,7 +833,7 @@ reproducibility consequence.
 every cell.
 
 **What happened:** the four sources stopped sharing an end year. Skattekraft
-reaches 2026, population and education 2025, unemployment 2024. Holding the
+reaches 2027, population and education 2025, unemployment 2024. Holding the
 panel balanced would mean truncating everything to 2024 and discarding the
 newest skattekraft.
 
@@ -923,3 +924,45 @@ makes about its own history cannot drift from the record.
 ---
 
 **End of METHODOLOGY.md**
+
+---
+
+## 14. Age and skattekraft
+
+*Added 2026-12-29.*
+
+**Question.** It is often said that an ageing population erodes the tax base. The dashboard tests how far the published figures support that, and says so where they do not.
+
+**Data.** Both tables are fetched by `src/fetch/fetch_age.py`.
+
+| Table | Used for | Years |
+|---|---|---|
+| `BE0401A/BefProgRegFakN` | Population by kommun and single year of age. The first year is observed, later years are SCB's projection | 2024 and 2040 |
+| `HE0110A/SamForvInk1` | Mean earned income by age band, whole country | 2024 |
+
+**Method** (`src/model/age.py`, artifacts `age.parquet` and `age_summary.json`).
+
+1. *The raw link.* Relative position 2024 regressed on the share aged 65 and over. OLS with HC3 standard errors, effect per standard deviation.
+2. *The adjusted link.* The same with education share, unemployment and population growth added.
+3. *The composition effect.* Income by age is held at its 2024 level and only the age structure moves to 2040. Children below 16 have no income.
+
+**Result.**
+
+| | Effect, index points per SD | 95 % CI |
+|---|---|---|
+| Share aged 65+, alone | −6.8 | −8.4 to −5.2 |
+| Share aged 65+, adjusted | −1.0 | −2.7 to +0.7 |
+
+The raw link is clear. The adjusted one cannot be told from zero, which agrees with what the headline model says about the dependency ratio. The composition effect is +2.8 % to 2040: older people have 77 % of the income of those aged 20 to 64, children have none, and there will be fewer children. The dependency ratio moves only from 0.77 to 0.78. The change that is large is the number aged 80 and over, +40 %, against +3.5 % for ages 20 to 64. In 173 of 290 kommuner the group aged 20 to 64 shrinks.
+
+**What this does not show.**
+
+* *Taxable income.* The income is before deductions. Older people have a raised basic deduction, so the real composition effect is smaller than +2.8 %. How much smaller has not been calculated.
+* *Later retirement.* A higher pension age would raise income at 65 and over. Holding income by age fixed ignores that.
+* *Municipal finances.* Income equalisation guarantees 115 % of the average tax base, and cost equalisation has a component for elderly care (SCB, *Beskrivning av kommunalekonomisk utjämning*, OE0115). Neither is part of skattekraft, and neither is modelled here.
+* *Cause.* Both regressions describe differences between kommuner in one year. They do not say what happens in a kommun that grows older.
+* *Certainty of the projection.* It extends current patterns. Small kommuner are the least certain.
+
+**Kept apart on purpose.** The variables of the headline model were not changed. Replacing the dependency ratio by the share aged 65 and over changes nothing that could be attributed, and would break the comparison with earlier versions.
+
+**Claims that were tried and left out.** Pension as a share of final salary, political measures and staffing needs. They come from other sources than this panel and would have to be kept up to date by hand.

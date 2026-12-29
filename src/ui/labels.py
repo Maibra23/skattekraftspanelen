@@ -84,6 +84,77 @@ SWEDISH_LABELS = {
     "answer_county_only": "Ensam kommun i {lan}",
     "answer_county_text": "{above} av {total} kommuner i länet når upp till 100.",
     "answer_facts": "Kommunen i siffror",
+    "age_title_fewer": "Fler över 80 och färre i arbetsför ålder till {target}",
+    "age_title_same": "Fler över 80 men lika många i arbetsför ålder till {target}",
+    "age_title_more": "Fler över 80 och fler i arbetsför ålder till {target}",
+    "age_title_other": "Så ändras åldrarna till {target}",
+    "age_text": (
+        "Förändring av antalet invånare från {base} till {target} enligt "
+        "SCB:s framskrivning."
+    ),
+    "age_young": "0 till 19 år",
+    "age_work": "20 till 64 år",
+    "age_older": "65 till 79 år",
+    "age_oldest": "80 år och äldre",
+    "age_meaning_title": "Åldern i sig säger lite om skattekraften",
+    "age_meaning_share": (
+        "I dag är {now} procent av invånarna 65 år eller äldre. År {target} "
+        "väntas det vara {then} procent."
+    ),
+    "age_meaning_text": (
+        "Kommuner med många äldre har ofta lägre skattekraft. Men när "
+        "utbildning och arbetslöshet räknas med syns ingen säker effekt av "
+        "åldern. Den märks mer i vad kommunen behöver göra: fler över 80 "
+        "betyder mer omsorg, och den utförs av dem som är i arbetsför ålder."
+    ),
+    "age_more_link": "Så har vi räknat",
+    "age_method_title": "Ålder och skattekraft",
+    "age_method_intro": (
+        "Det sägs ofta att en äldre befolkning urholkar skattekraften. Så här "
+        "långt räcker siffrorna för att pröva det."
+    ),
+    "age_method_raw": (
+        "Sambandet finns. Den femtedel av kommunerna som har lägst andel "
+        "äldre ligger i snitt på index {few}, och den femtedel som har högst "
+        "andel ligger på {many}. Men de kommunerna skiljer sig också i "
+        "utbildning och arbetslöshet. Raderna visar vad som återstår av "
+        "ålderns betydelse när det räknas med."
+    ),
+    "age_method_value": "{effect} ({interval})",
+    "age_method_unit": (
+        "Indexenheter per standardavvikelse i andelen äldre, med 95 procents "
+        "konfidensintervall inom parentes."
+    ),
+    "age_method_row_raw": "Bara andelen som är 65 år eller äldre",
+    "age_method_row_adjusted": "Med utbildning, arbetslöshet och befolkningstillväxt",
+    "age_method_verdict": (
+        "I den andra raden omsluter intervallet noll. Då går det inte att "
+        "säga att åldern i sig sänker skattekraften, bara att den ofta följer "
+        "med annat som gör det."
+    ),
+    "age_method_income": (
+        "De som är 65 år eller äldre har i snitt {ratio} procent av "
+        "inkomsten för dem mellan 20 och 64 år. Barn har ingen inkomst alls. "
+        "Till {target} blir de äldre fler och barnen färre. Om varje ålder "
+        "behöll inkomsten från {year} skulle inkomsten per invånare därför "
+        "öka med {effect} procent, trots en äldre befolkning. "
+        "Försörjningskvoten går från {dep_now} till {dep_then}."
+    ),
+    "age_method_pressure": (
+        "Trycket finns på andra håll. Antalet som är 80 år eller äldre "
+        "väntas öka med {oldest} procent i landet, medan antalet mellan 20 "
+        "och 64 år ökar med {work} procent. I {fewer} av {total} kommuner "
+        "blir de i arbetsför ålder färre."
+    ),
+    "age_method_limits": (
+        "Det här ingår inte. Inkomsten är räknad före avdrag, och äldre har "
+        "ett förhöjt grundavdrag, så den verkliga ökningen är mindre. "
+        "Utjämningen mellan kommuner fyller på för dem som har låg "
+        "skattekraft och för dem som har många äldre, och den syns inte i "
+        "skattekraften. Kostnaden för omsorg visas inte. En framskrivning är "
+        "en beräkning av vad som händer om dagens mönster fortsätter, inte "
+        "ett facit."
+    ),
     "fact_population": "Invånare {year}",
     "fact_kronor": "Skattekraft per invånare {year}",
     "answer_footer_title": "100 betyder den genomsnittliga kommunen, inte landet som helhet.",
@@ -143,16 +214,16 @@ SWEDISH_LABELS = {
 
     # Footer
     "footer_source_label": "KÄLLA",
-    "footer_source": "SCB (OE0101, BE0101, AA0003, UF0506)",
+    "footer_source": "SCB (OE0101, BE0101, AA0003, UF0506, BE0401, HE0110)",
 
     # Methodology callouts
     "method_model_name": "Två modeller, två olika frågor",
     "method_period": (
-        "Period: 2010 till 2026 (modellen skattas på 2010 till 2024)"
+        "Period: 2010 till 2027 (modellen skattas på 2010 till 2024)"
     ),
     "method_units": (
         "290 kommuner, 17 år, 4 930 observationer. Skattekraft finns till och "
-        "med 2026, befolkning och utbildning till 2025 och arbetslöshet till "
+        "med 2027, befolkning och utbildning till 2025 och arbetslöshet till "
         "2024. Modellen använder de år där alla variabler finns."
     ),
     "landing_lead": (
@@ -346,7 +417,7 @@ SWEDISH_LABELS = {
         "samma gränser som filtret ovanför. Att ligga under riket är "
         "ett läge, inte ett omdöme: måttet säger var kommunen står, inte om "
         "den är illa ställd. Skalan är beskuren vid 80 och 130, eftersom "
-        "mediankommunen ligger på 97 och den högsta på 208. En obeskuren "
+        "mediankommunen ligger på 97 och den högsta på 211. En obeskuren "
         "skala skulle ge nio kommuner av tio samma färg."
     ),
     "map_legend_drift_full": (
@@ -718,19 +789,19 @@ SWEDISH_LABELS = {
         "\n\n"
         "**Två kommuner som skiljer sig åt**"
         "\n\n"
-        "Solna har prognosen +5,0 med intervallet +2,5 till +7,3. Hela "
+        "Solna har prognosen +4,7 med intervallet +2,2 till +6,9. Hela "
         "intervallet ligger över noll, så riktningen är tydlig."
         "\n\n"
-        "Högsby har prognosen +0,2 med intervallet -2,3 till +2,5. "
+        "Högsby har prognosen +0,2 med intervallet -2,4 till +2,4. "
         "Intervallet omsluter noll. Den ärliga slutsatsen är att vi inte vet "
         "åt vilket håll Högsby är på väg, och det är värt att veta innan man "
         "planerar som om man visste."
         "\n\n"
         "**Hur bra är prognosen?**"
         "\n\n"
-        "Rangkorrelationen 0,33 betyder att den får ordningen ungefär rätt, "
+        "Rangkorrelationen 0,31 betyder att den får ordningen ungefär rätt, "
         "men långt ifrån helt rätt. Den slår båda jämförelserna: medelfelet "
-        "är 2,1 mot 2,3 för att gissa genomsnittet och 3,0 för att anta att "
+        "är 2,1 mot 2,3 för att gissa genomsnittet och 2,9 för att anta att "
         "trenden fortsätter. Använd den som en av flera ingångar, inte som "
         "ett facit."
     ),
@@ -814,9 +885,9 @@ SWEDISH_LABELS = {
         "invånare, alltså underlaget kommunen tar ut sin skatt på. Den avgör "
         "i praktiken vad kommunen har råd att erbjuda sina invånare."
         "\n\n"
-        "Skillnaderna är enorma: 2026 hade Danderyd 517 000 kr per invånare "
-        "medan Högsby, den lägsta kommunen, hade 198 000 kr, alltså index "
-        "208 respektive 80. Utjämningssystemet kompenserar delvis, men den "
+        "Skillnaderna är enorma: 2027 hade Danderyd 542 000 kr per invånare "
+        "medan Högsby, den lägsta kommunen, hade 207 000 kr, alltså index "
+        "211 respektive 81. Utjämningssystemet kompenserar delvis, men den "
         "underliggande skattekraften avgör kommunens handlingsutrymme."
         "\n\n"
         "### Så använder du dashboarden"
@@ -853,7 +924,7 @@ SWEDISH_LABELS = {
         "som är på skärmen. Nuvarande position är en nivå och vänder vid 100: "
         "grönt över riksgenomsnittet, lila under, ljust nära. Skalan är "
         "beskuren vid 80 och 130 eftersom mediankommunen ligger på 97 och den "
-        "högsta på 208. Förflyttning 5 år är en förändring med ett tecken och "
+        "högsta på 211. Förflyttning 5 år är en förändring med ett tecken och "
         "vänder vid noll: orange betyder att kommunens index sjunkit i "
         "förhållande till riket, blått att det stigit."
         "\n\n"
@@ -875,7 +946,7 @@ SWEDISH_LABELS = {
         "\n\n"
         "Exempel: i positionslagret är fördelningen kraftigt högerskev. De "
         "flesta kommuner ligger tätt mellan 85 och 110, och en tunn svans "
-        "sträcker sig upp mot 208. Därför ligger medianen under 100 fastän "
+        "sträcker sig upp mot 211. Därför ligger medianen under 100 fastän "
         "medelvärdet är 100 per konstruktion, och därför är färgskalan "
         "beskuren. Utan beskärning skulle nio kommuner av tio få samma färg. "
         "Kommuner utanför skalan räknas in i ytterstaplarna, som säger det "
@@ -890,7 +961,7 @@ SWEDISH_LABELS = {
     "hist_median": "Median {value}",
     "explain_trend_expander": "Hur läser jag trenddiagrammet?",
     # The span was written as "2010 till 2024" and the chart has plotted to
-    # 2026 since skattekraft gained two years. It is formatted from the panel.
+    # 2027 since skattekraft gained two years. It is formatted from the panel.
     "explain_trend_text": (
         "Linjediagrammet visar den valda kommunens skattekraft per invånare "
         "i kronor, från {first_year} till {last_year}, jämfört med "
@@ -901,7 +972,7 @@ SWEDISH_LABELS = {
         "\n\n"
         "Talen är nominella och inte inflationsjusterade, så en del av "
         "lutningen är prisökningar snarare än ökad köpkraft: riksgenomsnittet "
-        "steg 52 procent mellan 2010 och 2026. Indexdiagrammet ovanför är "
+        "steg 58 procent mellan 2010 och 2027. Indexdiagrammet ovanför är "
         "däremot opåverkat av inflation, eftersom kommunen och genomsnittet "
         "alltid räknas om i samma års kronor."
         "\n\n"
@@ -958,6 +1029,13 @@ class Term(NamedTuple):
     text: str
 
 GLOSSARY: dict[str, Term] = {
+    "framskrivning": Term(
+        "Framskrivning",
+        "SCB:s beräkning av hur många invånare det blir i varje ålder om "
+        "mönstren för födda, döda och flyttningar fortsätter. Den är säkrare "
+        "för hela landet än för en liten kommun, och säkrare för dem som "
+        "redan är födda än för barnen.",
+    ),
     "skattekraft": Term(
         "Skattekraft",
         "den beskattningsbara förvärvsinkomsten per invånare. Det är "
@@ -1073,6 +1151,12 @@ def format_sek(value: float) -> str:
         Formatted string like '271\u202f000 kr'.
     """
     return f"{int(round(value)):,}".replace(",", "\u202f") + " kr"
+
+def format_change(value: float) -> str:
+    """A change in whole percent with its sign, as '+43 %'. Zero has no sign."""
+    whole = int(round(value))
+    return f"{whole:+d} %" if whole else "0 %"
+
 
 def format_pct(value: float, decimals: int = 1) -> str:
     """Format percentage with comma decimal separator and % suffix.
