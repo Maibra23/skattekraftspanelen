@@ -6,7 +6,6 @@ Everything is read from the committed artifacts. All wording lives in
 src/ui/labels.py and all markup in src/ui/answer.py.
 """
 
-from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -21,7 +20,7 @@ st.set_page_config(
     menu_items={"Get Help": None, "Report a bug": None},
 )
 
-from src.provenance import analysis_year, panel_max_year  # noqa: E402
+from src.provenance import analysis_year, data_date, panel_max_year  # noqa: E402
 from src.ui import answer  # noqa: E402
 from src.ui.chart_theme import get_chart_layout  # noqa: E402
 from src.ui.css import CHART_PALETTE, inject_css  # noqa: E402
@@ -451,12 +450,11 @@ with st.container(key="kb_body"):
 with st.container(key="kb_foot"):
     left, right = st.columns([7, 5], gap="large")
     left.html(f'<h2 class="kb-foot-h">{L["answer_footer_title"]}</h2>')
-    updated = datetime.fromtimestamp((_ARTIFACTS_DIR / "position.parquet").stat().st_mtime).strftime("%Y-%m-%d")
     right.html(
         '<p class="kb-foot-p">'
         + L["answer_footer_text"].format(
             below=int((latest["relative_position"] < 100).sum()), total=len(latest),
             position_year=_YEAR, analysis_year=_MODEL_YEAR,
         )
-        + f'<br><br>{L["footer_source_label"].capitalize()} {L["footer_source"]}. {L["footer_updated"]} {updated}.</p>'
+        + f'<br><br>{L["footer_source_label"]} {L["footer_source"]}. {L["footer_updated"]} {data_date()}.</p>'
     )

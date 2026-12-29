@@ -18,7 +18,6 @@ All Swedish strings come from SWEDISH_LABELS in src/ui/labels.py.
 """
 
 import json
-from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -40,6 +39,7 @@ import streamlit.components.v1 as components  # noqa: E402
 
 from src.provenance import (  # noqa: E402
     analysis_year,
+    data_date,
     load_provenance,
     panel_max_year,
 )
@@ -113,12 +113,6 @@ def _load_within_primary() -> pd.DataFrame:
 
 cross_df = _load_cross_coefficients()
 within_df = _load_within_primary()
-
-_UPDATED_DATE = ""
-if (_ARTIFACTS_DIR / "position.parquet").exists():
-    _UPDATED_DATE = datetime.fromtimestamp(
-        (_ARTIFACTS_DIR / "position.parquet").stat().st_mtime
-    ).strftime("%Y-%m-%d")
 
 # What the measure is and how to read the dashboard, in one place: they were
 # two expanders asking the reader to open both to get one answer. The glossary
@@ -687,4 +681,4 @@ st.html(f"""
 # Section 8: Footer
 # ---------------------------------------------------------------------------
 
-st.html(footer_note(SWEDISH_LABELS["footer_source"], "v1.0", updated=_UPDATED_DATE))
+st.html(footer_note(SWEDISH_LABELS["footer_source"], "v1.0", updated=data_date()))

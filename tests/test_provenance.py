@@ -63,3 +63,21 @@ class TestCommittedArtifact:
 
     def test_panel_max_year_is_at_least_the_analysis_year(self):
         assert provenance.panel_max_year() >= provenance.analysis_year()
+
+
+class TestDataDate:
+    """The date under the pages is the data's own, never a file time."""
+
+    def test_reads_the_build_date(self, tmp_path):
+        path = _write(tmp_path, {"generated_at": "2026-12-29T14:08:46+00:00", "panel_max_year": 2027})
+        assert provenance.data_date(path) == "2026-12-29"
+
+    @pytest.mark.parametrize("stamp", [None, "", "okänt"])
+    def test_falls_back_to_the_last_data_year(self, tmp_path, stamp):
+        path = _write(tmp_path, {"generated_at": stamp, "panel_max_year": 2027})
+        assert provenance.data_date(path) == "2027"
+
+    def test_no_page_reads_a_file_time(self):
+        root = provenance._PROJECT_ROOT
+        for page in [root / "app.py", *(root / "pages").glob("*.py"), *(root / "src" / "ui").glob("*.py")]:
+            assert "st_mtime" not in page.read_text(encoding="utf-8"), page.name

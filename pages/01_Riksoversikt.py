@@ -17,7 +17,6 @@ All data loaded from precomputed artifacts using @st.cache_data.
 All Swedish strings come from SWEDISH_LABELS in src/ui/labels.py.
 """
 
-from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -35,7 +34,7 @@ st.set_page_config(
     menu_items={"Get Help": None, "Report a bug": None},
 )
 
-from src.provenance import analysis_year, panel_max_year  # noqa: E402
+from src.provenance import analysis_year, data_date, panel_max_year  # noqa: E402
 from src.ui.chart_theme import get_chart_layout  # noqa: E402
 from src.ui.choropleth import (  # noqa: E402
     MAP_LAYERS,
@@ -136,12 +135,6 @@ panel_latest = _load_panel_latest()
 cross_r2 = _load_cross_r2()
 
 map_df = position_df.merge(panel_latest, on="kommun_kod", how="left")
-
-_UPDATED_DATE = ""
-if (_ARTIFACTS_DIR / "position.parquet").exists():
-    _UPDATED_DATE = datetime.fromtimestamp(
-        (_ARTIFACTS_DIR / "position.parquet").stat().st_mtime
-    ).strftime("%Y-%m-%d")
 
 # ---------------------------------------------------------------------------
 # Section 2: KPI row — spread, movers, fit
@@ -659,4 +652,4 @@ with st.container(border=True):
 # Section 7: Footer
 # ---------------------------------------------------------------------------
 
-st.html(footer_note(SWEDISH_LABELS["footer_source"], "v1.0", updated=_UPDATED_DATE))
+st.html(footer_note(SWEDISH_LABELS["footer_source"], "v1.0", updated=data_date()))
