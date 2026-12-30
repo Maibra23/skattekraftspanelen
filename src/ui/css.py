@@ -9,17 +9,13 @@ the yellow board and the first page are in src/ui/answer.py.
 import streamlit as st
 
 # ---------------------------------------------------------------------------
-# Color tokens (PRD §6.1, locked)
+# Colour tokens
 # ---------------------------------------------------------------------------
 
 COLORS = {
     "primary": "#17181A",  # Ink
-    "primary_light": "#3A3C40",  # Ink for running text
     "secondary": "#0F766E",  # Teal, the one accent
     "accent": "#0F766E",  # Same teal, a second name used by older rules
-    "low_risk": "#2E7D5B",  # Green — låg risk
-    "medium_risk": "#D4A03C",  # Amber — medel risk
-    "high_risk": "#B94A48",  # Red — hög risk
     "bg": "#F6F6F3",
     "card_bg": "#FEFEFC",
     "text_primary": "#17181A",
@@ -27,12 +23,6 @@ COLORS = {
     "text_tertiary": "#5C5F64",
     "border": "#DEDED9",
     "grid": "#DEDED9",
-    "hover": "#F6F6F3",
-    # Sign encoding for bars and deltas.  Named for what they mean rather than
-    # for risk: after the cutover the charts show contributions and effects,
-    # not risk classes.  Endpoints of DIVERGING_SCALE.
-    "negative": "#C2670A",
-    "positive": "#2E75A8",
 }
 
 # Diverging scale, orange (low/negative) through neutral to blue (high/positive).
@@ -94,7 +84,7 @@ CHART_PALETTE = [
 ]
 
 # ---------------------------------------------------------------------------
-# Global CSS (PRD §6.2, §6.3)
+# Global CSS
 # ---------------------------------------------------------------------------
 
 GLOBAL_CSS = """
@@ -106,16 +96,13 @@ GLOBAL_CSS = """
     --color-well: %(bg)s;
     --color-paper: %(card_bg)s;
     --color-rule: %(border)s;
-    --font-sans: 'Epilogue', sans-serif;
-    --font-mono: 'IBM Plex Mono', monospace;
 }
 
 /* ---- Hide Streamlit chrome ---- */
 #MainMenu, footer {visibility: hidden;}
 header[data-testid="stHeader"],
 div[data-testid="stDecoration"],
-div[data-testid="stToolbar"],
-div[data-testid="stSidebarNav"] {display: none;}
+div[data-testid="stToolbar"] {display: none;}
 
 /* ---- Sections ----
    A section is one thin line and space above it. No box, no shadow. */

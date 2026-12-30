@@ -21,7 +21,7 @@ from pathlib import Path
 import pandas as pd
 import statsmodels.api as sm
 
-from src.fetch.fetch_age import INCOME_BANDS, TARGET_YEAR, fetch_age_structure, fetch_income_by_age
+from src.fetch.fetch_age import INCOME_BANDS, fetch_age_structure, fetch_income_by_age
 from src.provenance import analysis_year
 
 logger = logging.getLogger(__name__)

@@ -23,10 +23,8 @@ contemporaneous data.  The contemporaneous spec is retained as a robustness
 check.
 
 Primacy is carried by the ``role`` column, **not** by the ``spec`` names.  The
-names are a published contract: the deployed dashboard filters
-``spec == "main"`` (app.py:226), and artifacts are read straight from git with
-no build step (METHODOLOGY §11.7).  Renaming ``main`` to ``contemporaneous``
-belongs to the single UI cutover commit, not here.
+names are a published contract: tests and pages select rows by them, and
+artifacts are read straight from git with no build step (METHODOLOGY §11.7).
 """
 
 import logging
@@ -124,9 +122,8 @@ def estimate_robustness(panel: pd.DataFrame) -> dict:
     """Estimate the four remaining specifications.
 
     One of them — ``lagged`` — is the panel's primary specification. It is
-    estimated here rather than in ``estimate_main`` so that the deployed
-    dashboard's ``spec == "main"`` filter keeps reading what it read before the
-    promotion; spec names are a published contract (METHODOLOGY §11.7).
+    estimated here rather than in ``estimate_main`` so that no spec changes
+    name; spec names are a published contract (METHODOLOGY §11.7).
 
     Args:
         panel: Panel DataFrame.

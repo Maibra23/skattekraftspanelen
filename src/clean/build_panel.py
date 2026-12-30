@@ -65,15 +65,6 @@ _FETCH_YEARS_EDUCATION: list[int] = list(range(2010, 2026))  # to 2025
 # The variable that defines whether a kommun-year row exists at all.
 _SPINE_COLUMN: str = "tax_base_growth_pct"
 
-# Variables required by the cross-sectional model; their common coverage sets
-# complete_case_max_year in the provenance artifact.
-_STRUCTURAL_COLUMNS: list[str] = [
-    "unemployment_rate",
-    "dependency_ratio",
-    "population_growth_pct",
-    "edu_share",
-]
-
 _FINAL_COLUMNS: list[str] = [
     "kommun_kod",
     "kommun_name",

@@ -1,13 +1,13 @@
 """Plotly chart theme and layout factory for the dashboard.
 
-Defines CHART_PALETTE (8-color sequence) and get_chart_layout(title, height,
-xaxis_title, yaxis_title, showlegend) which returns a Plotly Layout dict
-in the page's own look: Epilogue at 14 px, a clear background so that the paper
-shows through, dotted gridlines, an ink hover box, and no Plotly branding.  All axis label strings should be passed in from
+Defines get_chart_layout(title, height, xaxis_title, yaxis_title, showlegend),
+which returns a Plotly layout dict in the page's own look: Epilogue at 14 px, a
+clear background so that the paper shows through, dotted gridlines, an ink hover
+box, and no Plotly branding.  All axis label strings should be passed in from
 SWEDISH_LABELS by the calling page.
 """
 
-from src.ui.css import CHART_PALETTE, COLORS  # noqa: F401 — re-export for convenience
+from src.ui.css import COLORS
 
 # ---------------------------------------------------------------------------
 # Public API

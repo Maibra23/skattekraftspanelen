@@ -7,7 +7,7 @@ without scrolling 290 rows.
 
 The empty selection is the case worth locking. Streamlit hands back an empty
 list both when nothing has been chosen yet and when the user clears the box,
-and in the dashboard's existing sidebar convention empty means "all" rather
+and in the dashboard's other filters empty means "all" rather
 than "none" -- the pages must never render an empty table by default.
 """
 

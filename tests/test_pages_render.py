@@ -10,7 +10,7 @@ fail on any uncaught exception.  They are the check that the T1.2 cutover kept
 the site working at the commit that changed it.
 
 Pages are reached through `switch_page` rather than `AppTest.from_file`,
-because the shared sidebar calls `st.page_link`, which needs a multipage
+because the row of page links calls `st.page_link`, which needs a multipage
 context to resolve.
 """
 

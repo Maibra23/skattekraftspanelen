@@ -22,12 +22,8 @@ from typing import NamedTuple
 
 SWEDISH_LABELS = {
     # Brand and navigation
-    "brand_mark": "SKP",
     "brand_title": "Skattekraftspanelen",
-    "brand_sub": "Läge och förflyttning",
-    "nav_landing": "Startsida",
     "nav_national": "Riksöversikt",
-    "nav_kommun": "Kommunjämförelse",
 
     # ------------------------------------------------------------------
     # Kommunbladet: one search field that answers with a sentence
@@ -182,13 +178,9 @@ SWEDISH_LABELS = {
         "{position_year} för skattekraften och {analysis_year} för modellen."
     ),
 
-    # Page eyebrows and titles
-    "eyebrow_landing": "SKATTEKRAFT I SVERIGES KOMMUNER",
-    "eyebrow_national": "NATIONELL VY",
-    "eyebrow_kommun": "KOMMUNDETALJ",
+    # Page titles
     "title_landing": "Skattekraftens utveckling i Sveriges 290 kommuner",
     "title_national": "Riksöversikt",
-    "title_kommun": "Kommunjämförelse",
 
     "label_position_filter": "Kommunens läge",
 
@@ -199,13 +191,9 @@ SWEDISH_LABELS = {
     ),
     "band_high": "Över 110",
     "band_legend_note": "Kommunens skattekraft i procent av den genomsnittliga kommunens.",
-    "label_kommun_select": "VÄLJ KOMMUN",
 
     # Chart axes and titles
-    "axis_year": "År",
-    "axis_skattekraft": "Skattekraft per invånare (kr)",
     "axis_kommuner_count": "Antal kommuner",
-    "chart_historical": "Historisk skattekraft",
 
     "th_kommun": "Kommun",
     "th_lan": "Län",
@@ -376,7 +364,6 @@ SWEDISH_LABELS = {
     "landing_vars_expander": (
         "Hur läser jag diagrammet? Med exempel"
     ),
-    "landing_nav_explanation": "Två andra sidor visar resultatet.",
     "landing_nav_national_desc": (
         "Karta och tabell över alla 290 kommuner, med läge och förflyttning över "
         "fem och tio år."
@@ -418,7 +405,6 @@ SWEDISH_LABELS = {
 
     # Kommunjämförelse
     "chart_national_avg": "Genomsnittlig kommun",
-    "chart_peers_title": "Jämförbara kommuner",
     "subtitle_national": (
         "Alla 290 kommuners läge mot den genomsnittliga kommunen och deras "
         "förflyttning"
@@ -556,33 +542,6 @@ SWEDISH_LABELS = {
         "sig gör det långsamt, och därför visas förflyttning över fem och tio år, "
         "inte över ett."
     ),
-    # "index 92 av riksgenomsnittet" left the unit implicit and read as a
-    # fraction with a missing denominator. The comparison is now spelled out.
-    "kommun_position_lead": (
-        "{kommun} ligger på index <strong>{position}</strong>, alltså "
-        "{position} procent av genomsnittet för alla 290 kommuner. Sedan "
-        "{since} har kommunen flyttat sig <strong>{drift} "
-        "indexenheter</strong>."
-    ),
-    "kommun_position_lead_no_drift": (
-        "{kommun} ligger på index <strong>{position}</strong>, alltså "
-        "{position} procent av genomsnittet för alla 290 kommuner."
-    ),
-    "kommun_kpi_explanation": (
-        "De fyra talen hör ihop två och två. De första två är samma sak mätt "
-        "på två sätt, och i båda är 100 genomsnittet: vårt index jämför med "
-        "genomsnittet av de 290 kommunerna, SCB:s med riksmedelvärdet där "
-        "varje invånare väger lika mycket. De sista två är förflyttning, "
-        "alltså hur många indexenheter kommunen flyttat sig på fem "
-        "respektive tio år. Ett minustal betyder att kommunen vuxit "
-        "långsammare än genomsnittet, inte att skattekraften minskat."
-    ),
-    "chart_position_history": "Position över tid",
-    "chart_position_history_note": (
-        "Linjen visar vårt oviktade index, samma mått som det första "
-        "nyckeltalet ovanför. SCB:s index ligger något lägre och ritas inte "
-        "här."
-    ),
     "explain_position_history_expander": "Hur läser jag diagrammet?",
     "explain_position_history_text": (
         "Linjen är kommunens skattekraft i procent av genomsnittet av de 290 "
@@ -601,7 +560,6 @@ SWEDISH_LABELS = {
     "axis_index": "Index (genomsnittet av 290 kommuner = 100)",
 
     # Decomposition of the position gap (T2.2)
-    "decomp_position_title": "Vad förklarar kommunens läge?",
     "decomp_controls_title": "Ingår i modellen, går inte att särskilja",
     "decomp_controls_explanation": (
         "Försörjningskvot och befolkningstillväxt ingår i modellen som "
@@ -841,7 +799,6 @@ SWEDISH_LABELS = {
         "mot 2,3 för att gissa genomsnittet och 2,9 för att anta att trenden "
         "fortsätter. Använd den som en av flera ingångar, inte som ett facit."
     ),
-    "peers_guide_expander": "Vad visar kolumnerna?",
     "peers_guide": (
         "**Vad tabellen visar**"
         "\n\n"
@@ -1211,7 +1168,7 @@ def format_signed_pct(value: float, decimals: int = 1) -> str:
 
 #: How many decimals each displayed quantity carries.  Collected here because
 #: the same number was previously shown three different ways: relative position
-#: appeared as "79,9" on one card, "80" in a selector and "208.1" in a table,
+#: appeared as "79,9" in one place, "80" in a selector and "208.1" in a table,
 #: and the effect chart said "-2,9" where the table beside it said "-2,93".
 #: More decimals than the measurement supports reads as false precision.
 DISPLAY_DECIMALS = {
