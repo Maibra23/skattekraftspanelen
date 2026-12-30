@@ -13,7 +13,7 @@ dependencies = [
     "pyarrow",
     "linearmodels>=6.0",
     "statsmodels>=0.14",
-    "streamlit>=1.30",
+    "streamlit==1.68.0",
     "plotly>=5.0",
     "folium",
     "branca",

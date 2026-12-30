@@ -103,3 +103,12 @@ def test_the_econometrics_stack_is_not_shipped_to_the_dashboard():
             f"{package} is back in requirements.txt. The dashboard does not "
             "import it; pipeline.py gets it from pyproject.toml instead."
         )
+
+
+def test_streamlit_is_pinned_to_the_same_version_everywhere():
+    """The styles follow Streamlit's own markup, which changes between versions."""
+    pin = re.compile(r"streamlit==([\d.]+)")
+    deployed = pin.search(_REQUIREMENTS.read_text(encoding="utf-8"))
+    project = pin.search(_PYPROJECT.read_text(encoding="utf-8"))
+    assert deployed and project
+    assert deployed.group(1) == project.group(1)
