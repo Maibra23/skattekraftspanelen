@@ -23,7 +23,7 @@ st.set_page_config(
 from src.provenance import analysis_year, data_date, panel_max_year  # noqa: E402
 from src.ui import answer  # noqa: E402
 from src.ui.chart_theme import get_chart_layout  # noqa: E402
-from src.ui.css import CHART_PALETTE, inject_css  # noqa: E402
+from src.ui.css import COMPARE_LINES, inject_css  # noqa: E402
 from src.ui.labels import (  # noqa: E402
     GLOSSARY,
     POSITION_BANDS,
@@ -246,14 +246,14 @@ with st.container(key="kb_body"):
         with tab_kronor:
             compare = st.multiselect(
                 L["compare_label"], options=[n for n in sorted(latest["kommun_name"]) if n != name],
-                max_selections=4, placeholder=L["compare_placeholder"], key="kb_compare",
+                max_selections=len(COMPARE_LINES), placeholder=L["compare_placeholder"], key="kb_compare",
             )
             fig = go.Figure()
             mean = panel.groupby("year")["tax_base_per_capita"].mean()
             lines = [(name, own["year"], own["tax_base_per_capita"], _T["teal"], 4, "solid")]
-            for i, other in enumerate(compare):
+            for other, (colour, dash) in zip(compare, COMPARE_LINES):
                 part = panel[panel["kommun_name"] == other].sort_values("year")
-                lines.append((other, part["year"], part["tax_base_per_capita"], CHART_PALETTE[(i + 2) % len(CHART_PALETTE)], 2, "solid"))
+                lines.append((other, part["year"], part["tax_base_per_capita"], colour, 2, dash))
             lines.append((L["chart_national_avg"], mean.index, mean.values, _T["muted"], 1.5, "dash"))
             for label, x, y, colour, width, dash in lines:
                 fig.add_trace(
