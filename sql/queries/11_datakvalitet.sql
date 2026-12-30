@@ -1,5 +1,5 @@
 -- Fråga: är panelen komplett, och vilka år saknar förklaringsvariabler?
--- SQL: FILTER-aggregat per år. Saknade värden för 2025 och 2026 är väntade:
+-- SQL: FILTER-aggregat per år. Saknade värden för 2025 till 2027 är väntade:
 -- SCB har ännu inte publicerat arbetslöshet och utbildning för de åren.
 SELECT year,
        count(*)                                           AS rader,

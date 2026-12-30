@@ -1,11 +1,11 @@
 """Narrow a kommun table to a chosen set of names.
 
-The position-band pills in the sidebar answer "show me kommuner *like* this
+The position-band pills answer "show me kommuner *like* this
 one". This answers the question users actually arrive with: "show me *these*
 kommuner", so someone can put their own kommun next to a few neighbours
 without reading 290 rows.
 
-Empty means all, matching the sidebar's band filter, so a page never opens on
+Empty means all, matching the band filter, so a page never opens on
 an empty table.
 """
 

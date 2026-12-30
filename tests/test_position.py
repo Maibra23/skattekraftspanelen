@@ -64,13 +64,13 @@ class TestShape:
         assert not result.duplicated(subset=["kommun_kod", "year"]).any()
 
     def test_covers_the_full_ragged_range_not_the_complete_case_year(self, result):
-        """Position needs skattekraft only, so it must reach 2026.
+        """Position needs skattekraft only, so it must reach 2027.
 
-        Truncating to complete_case_max_year (2024) would discard the two
+        Truncating to complete_case_max_year (2024) would discard the three
         newest years for no reason - unemployment is irrelevant here.
         """
         assert result["year"].min() == 2010
-        assert result["year"].max() == 2026
+        assert result["year"].max() == 2027
 
 
 class TestRelativePosition:
@@ -129,7 +129,7 @@ class TestDrift:
         for w in _WINDOWS:
             col = f"drift_{w}y"
             assert result.loc[result.year == 2010 + w - 1, col].isna().all()
-            assert result.loc[result.year == 2026, col].notna().all()
+            assert result.loc[result.year == 2027, col].notna().all()
 
     def test_drift_sums_consistently_across_windows(self, result):
         """drift_3y at t must equal the sum of the three 1-year drifts."""

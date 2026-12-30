@@ -2,7 +2,7 @@
 
 Every consumer that needs all four structural variables must ask which year
 actually has them, rather than assuming the panel's own maximum. The panel is
-ragged at the top end: skattekraft reaches 2026, population and education
+ragged at the top end: skattekraft reaches 2027, population and education
 2025, unemployment 2024 (METHODOLOGY §2.3.1).
 
 Before this module, six call sites hardcoded ``year == 2024`` — three in the
@@ -17,12 +17,13 @@ Two different years are needed and they are not interchangeable:
     cross-section, the decomposition and the diagnostics all key off this.
   * ``panel_max_year`` — the latest year with skattekraft. Relative position
     and drift use this, because they need skattekraft alone and stopping them
-    at the analysis year would throw away two published years.
+    at the analysis year would throw away three published years.
 
 See METHODOLOGY §13.2.
 """
 
 import json
+from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 
@@ -87,10 +88,33 @@ def panel_max_year(path: Path | None = None) -> int:
         path: Override for the artifact location.
 
     Returns:
-        The panel's maximum year, e.g. 2026.
+        The panel's maximum year, e.g. 2027.
 
     Raises:
         FileNotFoundError: If the artifact is missing.
         KeyError: If the artifact does not record the year.
     """
     return _require_int(load_provenance(path), "panel_max_year", path)
+
+
+def data_date(path: Path | None = None) -> str:
+    """Return when the data was fetched and built, for the page foot.
+
+    Never a file time: a fresh clone gives every file the date of the clone.
+
+    Args:
+        path: Override for the artifact location.
+
+    Returns:
+        The build date as 'YYYY-MM-DD', or the last data year as 'YYYY' when
+        the artifact records no usable date.
+
+    Raises:
+        FileNotFoundError: If the artifact is missing.
+        KeyError: If the artifact records neither a date nor a year.
+    """
+    stamp = str(load_provenance(path).get("generated_at") or "")
+    try:
+        return datetime.fromisoformat(stamp).strftime("%Y-%m-%d")
+    except ValueError:
+        return str(panel_max_year(path))

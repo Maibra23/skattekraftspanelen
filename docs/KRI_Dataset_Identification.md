@@ -50,9 +50,9 @@ The `{topic}` segment of the URL must match the table family (e.g. OE for offent
 and other secondary sources republish. It went unused until the 2026-09-04 audit
 (finding F1); see `METHODOLOGY §13.4` T0.1.
 
-**Weighting caution.** SCB's riksmedelvärde is **population-weighted** (≈271 000 kr
-for 2026). This project's own cross-municipality mean is **unweighted** (≈230 660 kr
-for 2024). The index and the pipeline's national mean therefore rest on different
+**Weighting caution.** SCB's riksmedelvärde is **population-weighted** (251 437 kr
+for 2024). This project's own cross-municipality mean is **unweighted** (230 660 kr
+for the same year). The index and the pipeline's national mean therefore rest on different
 denominators and must never be combined in one chart. See `METHODOLOGY.md` §7.13.
 
 The index is a **soft dependency**: `_discover_index_code` returns `None` rather than
@@ -60,9 +60,9 @@ raising if SCB withdraws the metric, leaving the column null. The per-capita met
 is a hard dependency and raises.
 
 ### Coverage
-* **Time:** 1995 to 2026 (annual). Skattekraft for a budget year is published the
-  preceding December, so 2026 has been available since December 2025. The pipeline
-  fetches 2009–2026 (2009 as the growth baseline).
+* **Time:** 1995 to 2027 (annual). Skattekraft for a budget year is published the
+  preceding December, so 2027 has been available since December 2026. The pipeline
+  fetches 2009–2027 (2009 as the growth baseline).
 * **Geography:** All 290 kommuner + national total
 * **Unit:** SEK per inhabitant (current prices); percent of national mean for the index
 
@@ -96,7 +96,7 @@ query_body = {
             "code": "Tid",
             "selection": {
                 "filter": "item",
-                "values": [str(y) for y in range(2009, 2025)]  # 2009 needed for 2010 growth baseline
+                "values": [str(y) for y in range(2009, 2028)]  # 2009 needed for 2010 growth baseline
             }
         }
     ],
@@ -122,11 +122,11 @@ query_body = {
 ```
 
 ### Expected row count
-290 kommuner x 18 years (2009-2026) = **5 220 rows** from API; after dropping the 2009 growth-baseline rows, skattekraft contributes 290 x 17 = **4 930 rows**, which sets the panel's size because the panel is anchored on this source. See METHODOLOGY 2.3.1 — the panel is ragged, so 4 930 rows does not mean every variable is populated in every row.
+290 kommuner x 19 years (2009-2027) = **5 510 rows** from API; after dropping the 2009 growth-baseline rows, skattekraft contributes 290 x 18 = **5 220 rows**, which sets the panel's size because the panel is anchored on this source. See METHODOLOGY 2.3.1 — the panel is ragged, so 5 220 rows does not mean every variable is populated in every row.
 
 ### Known issues
 1. **Reference year vs income year:** Skattekraft for year t is based on income from year t-2. The 2025 published number reflects 2023 income. Document this explicitly in tooltips.
-2. **Cell limit:** pxweb caps cells per query at ~150,000. 290 x 1 metric x 16 years = 4 640 cells, well under limit. No chunking needed.
+2. **Cell limit:** pxweb caps cells per query at ~150,000. 290 x 2 metrics x 19 years = 11 020 cells, well under limit. No chunking needed.
 3. **Kommun code changes:** None within 2010-2024 window. (Knivsta separated from Uppsala in 2003, before window.) Verified.
 4. **Value-set filter deprecated:** `vs:RegionKommun07EjAggr` returns HTTP 400 as of 2024. Pipeline uses explicit 290 codes from metadata. See METHODOLOGY 12.1.
 5. **ContentsCode change:** The legacy code `000001LB` was replaced by `OE0101A0`. Pipeline confirms code at runtime via metadata.
@@ -135,13 +135,13 @@ query_body = {
 `region` (4-digit kommun code, zero-padded). Use `kommun_kod` as the column name after rename.
 
 ### Refresh cadence
-Annual, typically published in December for the following budget year (skattekraft 2026 published Dec 2025).
+Annual, typically published in December for the following budget year (skattekraft 2027 published Dec 2026).
 
 ### Verification check (Day 1)
 After fetching, verify:
 * Exactly 290 unique `kommun_kod` values per year
 * `Danderyd` (kod 0162) has the highest 2024 value (observed: 481 069 SEK)
-* Unweighted mean of 2024 values within 200 000-350 000 SEK range (observed: 230 660 SEK). Note: SCB's published "riksmedelvärde" (~271 000 SEK) is population-weighted and therefore higher than the unweighted municipality mean
+* Unweighted mean of 2024 values within 200 000-350 000 SEK range (observed: 230 660 SEK). Note: SCB's published "riksmedelvärde" (251 437 SEK for 2024) is population-weighted and therefore higher than the unweighted municipality mean
 * **The two ContentsCodes must agree with each other** *(added 2026-09-07)*: `OE0101B0` must equal `100 x kommun / riket` to within SCB's own rounding of the index to whole percent. Riket is not fetched — it is implied by the 290 kommuner, estimated as the median of `100 x per_capita / index`, which reproduced SCB's published riksmedelvärde to within 0.008 % (251 418 against 251 437 for 2024). Observed worst deviation 0.495-0.550 across 2009-2026, against a limit of 0.75. The implied riket is also bounded to 100 000-500 000 SEK, because the ratio test alone is scale-invariant and would not notice a fraction-vs-percent index. Catches a positionally-read ContentsCode, a rescaled index, or a changed index base
 
 ---
@@ -204,7 +204,7 @@ query_body = {
 **Total-code optimization:** Using `Kön='1+2'`, `UtbNiv='000'`, `BakgrVar='TOT'` selects the pre-aggregated SCB total directly. This reduces each POST to 290 x 1 x 1 x 1 x n_years cells (well within the ~150 000 cell limit) and avoids any need for client-side averaging.
 
 ### Expected row count
-290 x 15 = **4 350 rows**, 2010-2024 (3 480 from the snapshot, 870 from the live table). This is the shortest of the four sources and therefore sets `complete_case_max_year` = 2024 for the whole panel. The panel itself is longer and ragged — 290 x 17 = 4 930 rows, 2010-2026, anchored on skattekraft — so any consumer needing all four structural variables must read `artifacts/data_provenance.json` rather than assume `max(panel.year)`. See METHODOLOGY 2.3.1.
+290 x 15 = **4 350 rows**, 2010-2024 (3 480 from the snapshot, 870 from the live table). This is the shortest of the four sources and therefore sets `complete_case_max_year` = 2024 for the whole panel. The panel itself is longer and ragged — 290 x 18 = 5 220 rows, 2010-2027, anchored on skattekraft — so any consumer needing all four structural variables must read `artifacts/data_provenance.json` rather than assume `max(panel.year)`. See METHODOLOGY 2.3.1.
 
 ### Known issues
 1. **Definition change in 2018:** SCB updated the methodology - "från och med uppdatering år 2018 av nya uppgifter från 1997 och framåt justerades även innehållet i Andel öppet arbetslösa." Pre-2018 values may differ slightly from post-2018 series. The table notes this; we accept it and document.
@@ -406,6 +406,21 @@ Annual, typically published April-May.
 
 ---
 
+## 5b. Age: projection and income
+
+Added 2026-12-29. Fetched by `src/fetch/fetch_age.py`, used only by the age section
+(METHODOLOGY 14), and kept outside the panel.
+
+| Table | Content | Years used | Cache |
+|---|---|---|---|
+| `BE/BE0401/BE0401A/BefProgRegFakN` | Population by kommun and single year of age. The first year is observed, later years are SCB's projection | 2024 and 2040 | `data/raw/age_structure.json` |
+| `HE/HE0110/HE0110A/SamForvInk1` | Mean earned income by age band, whole country, thousand kronor, before deductions (`HE0110J7`) | 2024 | `data/raw/income_by_age_{year}.json` |
+
+**Checks.** Exactly 290 kommuner in the projection, 2040 among its years, and an income
+for every age band. Any failure raises.
+
+---
+
 ## 6. Geographic boundaries: `kommuner.geojson`
 
 ### Source
@@ -426,7 +441,8 @@ Annual, typically published April-May.
 * `geometry`: Polygon or MultiPolygon, WGS 84
 
 ### Storage
-Place in `data/geo/kommuner.geojson`. Commit to repo (small file; verify under 15 MB).
+Place in `data/geo/kommuner.geojson`. `scripts/download_geojson.py` rounds the coordinates and drops the points that
+rounding made equal, so the committed file is about 400 kB.
 
 ### Verification (Day 0 or early Day 1)
 * File loads without error
@@ -500,9 +516,16 @@ SCB publishes the official kommun code list at:
         |     - Decompose the position gap into identified components only
         |     to artifacts/decomposition_cross.parquet
         |
-        + to  src/model/forecast.py
-              - Five-year drift forecast, gated by its own backtest
-              to artifacts/forecast.parquet
+        | to  src/model/forecast.py
+        |     - Five-year drift forecast, gated by its own backtest
+        |     to artifacts/forecast.parquet
+        |
+        | to  src/fetch/fetch_age.py
+        |     - Population projection by age (BE0401), income by age (HE0110)
+        |
+        + to  src/model/age.py
+              - Age and skattekraft, outside the headline model (METHODOLOGY 14)
+              to artifacts/age.parquet, artifacts/age_summary.json
 ```
 
 ---
@@ -526,7 +549,7 @@ Save log to `data/raw/pipeline.log` for traceability.
 * **Idempotent:** Running twice produces the same artifacts
 * **Cached:** If `data/raw/` files exist and were fetched within 7 days, reuse them. CLI flag `--force-refresh` to override. **Age alone is not sufficient**: skattekraft rejects a cache that predates a needed column or year (`_cache_shortfall`), and population rejects one fetched with different age codes than the current query requests (`_cache_matches_query`). A cache can be fresh and still wrong in shape.
 * **Fast on cached:** Under 30 seconds when all raw data is cached
-* **Slow on fresh:** 2-5 minutes including pxweb calls (depends on SCB API responsiveness)
+* **Slow on fresh:** about 5 to 11 minutes including pxweb calls (depends on SCB API responsiveness)
 
 ---
 

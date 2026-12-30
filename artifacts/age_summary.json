@@ -1,0 +1,30 @@
+{
+  "base_year": 2024,
+  "target_year": 2040,
+  "model_year": 2024,
+  "n_kommuner": 290,
+  "index_fewest_older": 111.36184934126923,
+  "index_most_older": 93.07421209111538,
+  "raw": {
+    "effect": -6.7944717324616,
+    "low": -8.391514779075425,
+    "high": -5.1974286858477745
+  },
+  "adjusted": {
+    "effect": -1.0152927160675924,
+    "low": -2.733549744940433,
+    "high": 0.7029643128052483
+  },
+  "change_pct": {
+    "young": -9.655446841699666,
+    "work": 3.5214035385968234,
+    "older": 12.579709744549161,
+    "oldest": 39.58003884630985
+  },
+  "dependency_now": 0.7694371377223037,
+  "dependency_then": 0.7787346411135573,
+  "kommuner_fewer_working": 173,
+  "income_20_64": 426.8,
+  "income_65": 327.5,
+  "age_effect_pct": 2.7754866853876514
+}

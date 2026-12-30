@@ -8,7 +8,7 @@ writes data/processed/panel.parquet plus artifacts/data_provenance.json.
 
 **The panel is deliberately unbalanced at the top end.** The four SCB sources
 refresh on different cadences and no longer share an end year: skattekraft runs
-to 2026, population and education to 2025, unemployment to 2024. Truncating
+to 2027, population and education to 2025, unemployment to 2024. Truncating
 every source to the shortest would throw away the newest skattekraft, which is
 the whole point of extending coverage. Instead the panel is anchored on
 skattekraft and the shorter sources are left null in the years they do not
@@ -57,22 +57,13 @@ _PANEL_START_YEAR: int = 2010
 # Each source is fetched to its own maximum; the panel has no fixed end year.
 # 2009 is fetched for skattekraft and population only to seed the 2010 growth
 # rates, then dropped.  See METHODOLOGY §13.2.
-_FETCH_YEARS_SKATTEKRAFT: list[int] = list(range(2009, 2027))  # to 2026
+_FETCH_YEARS_SKATTEKRAFT: list[int] = list(range(2009, 2028))  # to 2027
 _FETCH_YEARS_POPULATION: list[int] = list(range(2009, 2026))  # to 2025
 _FETCH_YEARS_UNEMPLOYMENT: list[int] = list(range(2010, 2025))  # to 2024
 _FETCH_YEARS_EDUCATION: list[int] = list(range(2010, 2026))  # to 2025
 
 # The variable that defines whether a kommun-year row exists at all.
 _SPINE_COLUMN: str = "tax_base_growth_pct"
-
-# Variables required by the cross-sectional model; their common coverage sets
-# complete_case_max_year in the provenance artifact.
-_STRUCTURAL_COLUMNS: list[str] = [
-    "unemployment_rate",
-    "dependency_ratio",
-    "population_growth_pct",
-    "edu_share",
-]
 
 _FINAL_COLUMNS: list[str] = [
     "kommun_kod",

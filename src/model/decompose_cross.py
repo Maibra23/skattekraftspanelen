@@ -4,7 +4,7 @@ Replaces the growth-gap decomposition in ``decompose.py``. That module answered
 *"why did Filipstad grow 1.8 pp below average in 2024?"* — a question about a
 quantity with no year-to-year persistence, where the residual dominated because
 there was little else to find. This one answers *"why does Filipstad sit at
-index 76?"*, which is what users actually ask, is stable year to year, and is
+index 82?"*, which is what users actually ask, is stable year to year, and is
 where the four variables explain ~69 % rather than ~1 %.
 
 **This is deliberately not a four-bar chart.** Only ``edu_share`` and
@@ -47,6 +47,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.model.position import compute_relative_position
 from src.provenance import analysis_year
 
 logger = logging.getLogger(__name__)
@@ -56,7 +57,8 @@ _PANEL_PATH: Path = _PROJECT_ROOT / "data" / "processed" / "panel.parquet"
 _COEFFICIENTS_PATH: Path = _PROJECT_ROOT / "artifacts" / "coefficients_cross.parquet"
 _OUTPUT_PATH: Path = _PROJECT_ROOT / "artifacts" / "decomposition_cross.parquet"
 
-Y_VAR = "tax_base_index_riket"
+#: The headline index, so a gap here is the headline index minus 100.
+Y_VAR = "relative_position"
 
 #: The complete-case year, read from the pipeline's provenance artifact rather
 #: than hardcoded: it is 2024 today and moves when SCB publishes 2025
@@ -121,7 +123,7 @@ def build_decomposition(panel: pd.DataFrame, coefs: pd.DataFrame) -> pd.DataFram
 def run_decomposition_cross() -> pd.DataFrame:
     """Read inputs, decompose, write the artifact."""
     logger.info("Loading panel from %s", _PANEL_PATH)
-    panel = pd.read_parquet(_PANEL_PATH)
+    panel = compute_relative_position(pd.read_parquet(_PANEL_PATH))
     coefs = pd.read_parquet(_COEFFICIENTS_PATH)
 
     result = build_decomposition(panel, coefs)

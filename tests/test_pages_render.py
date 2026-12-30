@@ -10,7 +10,7 @@ fail on any uncaught exception.  They are the check that the T1.2 cutover kept
 the site working at the commit that changed it.
 
 Pages are reached through `switch_page` rather than `AppTest.from_file`,
-because the shared sidebar calls `st.page_link`, which needs a multipage
+because the row of page links calls `st.page_link`, which needs a multipage
 context to resolve.
 """
 
@@ -39,7 +39,8 @@ def _page(path: str) -> AppTest:
 
 @pytest.fixture(scope="module")
 def landing() -> AppTest:
-    return _landing()
+    """The method page. Its content used to be the landing page."""
+    return _page("pages/03_Metod.py")
 
 
 @pytest.fixture(scope="module")
@@ -49,7 +50,8 @@ def riks() -> AppTest:
 
 @pytest.fixture(scope="module")
 def kommun() -> AppTest:
-    return _page(_PAGES[1])
+    """The first page. The old address only forwards to it."""
+    return _landing()
 
 
 def test_landing_runs_without_exception(landing):

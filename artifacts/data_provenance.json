@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-09-07T13:35:38+00:00",
+  "generated_at": "2026-12-29T14:08:46+00:00",
   "sources": {
     "skattekraft": {
       "min_year": 2010,
-      "max_year": 2026,
+      "max_year": 2027,
       "n_kommuner": 290
     },
     "population": {
@@ -22,9 +22,9 @@
       "n_kommuner": 290
     }
   },
-  "panel_max_year": 2026,
+  "panel_max_year": 2027,
   "complete_case_max_year": 2024,
   "balanced": false,
   "note": "The panel is ragged at the top end: sources end in different years. Use complete_case_max_year for any analysis needing all four structural variables. See METHODOLOGY §13.2.",
-  "panel_rows": 4930
+  "panel_rows": 5220
 }

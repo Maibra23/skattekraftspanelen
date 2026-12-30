@@ -68,7 +68,7 @@ from src.ui.choropleth import (
 )
 from src.ui.css import DIVERGING_SCALE, POSITION_SCALE
 from src.ui.labels import POSITION_BANDS
-from src.ui.sidebar import _BAND_LEGEND
+from src.ui.topbar import _BAND_LEGEND
 
 
 def _hue_degrees(hex_color: str) -> float:
@@ -113,7 +113,7 @@ class TestMapLayers:
         assert color_for(layer, 130.0) == POSITION_SCALE[-1].lower()
 
     def test_position_turns_colour_on_the_band_cuts(self):
-        """The map has to change colour where the sidebar pills change band,
+        """The map has to change colour where the pills change band,
         or the filter and the picture disagree about what 90 means."""
         layer = MAP_LAYERS["position"]
         cuts = tuple(b.upper for b in POSITION_BANDS if b.upper != float("inf"))
@@ -290,7 +290,7 @@ class TestLegend:
             assert layer.legend_caption in html
 
 
-class TestSidebarAgreesWithTheMap:
+class TestPillsAgreeWithTheMap:
     def test_band_swatches_come_from_the_map_ramp(self):
         """A pill and the kommuner it selects have to be the same colour."""
         swatches = [colour for colour, _ in _BAND_LEGEND]

@@ -4,6 +4,9 @@ Saves to data/geo/kommuner.geojson with validation that exactly 290
 municipality features are present and that each feature has a property
 that can be normalized to a 4-digit kommun code.
 
+Coordinates are saved with four decimals, about ten metres, which is finer than
+a map of the whole country can show and makes the file less than half as large.
+
 Idempotent: skips download if the file already exists and has 290 features.
 
 Usage:
@@ -33,6 +36,9 @@ _FALLBACK_URL = (
 
 _EXPECTED_FEATURES = 290
 
+#: Decimals kept in a coordinate. The fourth is about ten metres.
+_DECIMALS = 4
+
 
 def _extract_kommun_kod(feature: dict) -> str | None:
     """Try to extract a 4-digit kommun code from feature properties."""
@@ -50,6 +56,27 @@ def _extract_kommun_kod(feature: dict) -> str | None:
         if len(s) == 4 and s.isdigit():
             return s
     return None
+
+
+def _lighten(coordinates: list) -> list:
+    """Round coordinates, and drop points that rounding made equal to the last one.
+
+    A ring that would end up with too few points to have an area keeps them all.
+    """
+    if not isinstance(coordinates[0][0], (int, float)):
+        return [_lighten(part) for part in coordinates]
+    rounded = [[round(value, _DECIMALS) for value in point] for point in coordinates]
+    kept = [p for i, p in enumerate(rounded) if i == 0 or p != rounded[i - 1]]
+    return kept if len(kept) >= 4 else rounded
+
+
+def _save(geojson: dict) -> None:
+    """Write the map file in its lighter form."""
+    for feature in geojson["features"]:
+        feature["geometry"]["coordinates"] = _lighten(feature["geometry"]["coordinates"])
+    _OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(_OUTPUT_PATH, "w", encoding="utf-8") as f:
+        json.dump(geojson, f, ensure_ascii=False, separators=(",", ":"))
 
 
 def download() -> None:
@@ -125,11 +152,7 @@ def download() -> None:
     if invalid_features:
         print(f"WARNING: {invalid_features} features have no extractable kommun code.")
 
-    # Save
-    _OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(_OUTPUT_PATH, "w", encoding="utf-8") as f:
-        json.dump(geojson, f, ensure_ascii=False)
-
+    _save(geojson)
     print(f"Saved to {_OUTPUT_PATH}")
 
 

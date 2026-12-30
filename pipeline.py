@@ -10,6 +10,7 @@ Steps executed in order:
   6. Compute relative position and drift, the descriptive spine
   7. Diagnostics, then decompose the position gap into identified components
   8. Forecast five-year drift, gated by its own backtest
+  9. Age structure, projection and what age says about position
 
 All steps are logged to data/raw/pipeline.log.  Re-run is idempotent: cached
 raw JSON responses in data/raw/ are reused unless --force-refresh is passed.
@@ -42,11 +43,15 @@ _DECOMPOSITION_ARTIFACTS = [
 _POSITION_ARTIFACTS = [
     ARTIFACTS_DIR / "position.parquet",
 ]
+_AGE_ARTIFACTS = [
+    ARTIFACTS_DIR / "age.parquet",
+    ARTIFACTS_DIR / "age_summary.json",
+]
 _ALL_ARTIFACTS = (
     _MODEL_ARTIFACTS
-    + _PREDICTION_ARTIFACTS
     + _DECOMPOSITION_ARTIFACTS
     + _POSITION_ARTIFACTS
+    + _AGE_ARTIFACTS
 )
 
 logger = logging.getLogger("pipeline")
@@ -155,7 +160,7 @@ def main() -> None:
         # Step 4b: Position and drift (descriptive spine, no model)
         # ---------------------------------------------------------------
         # Runs unconditionally with the panel: it depends on skattekraft alone,
-        # is cheap, and must stay in step with the panel's full 2010-2026 range
+        # is cheap, and must stay in step with the panel's full 2010-2027 range
         # rather than with the model artifacts.
         from src.model.position import run_position
 
@@ -168,7 +173,7 @@ def main() -> None:
         if not args.force_refresh and _artifacts_are_fresh():
             logger.info(
                 "All artifacts are newer than panel.parquet — skipping "
-                "steps 5-7. Use --force-refresh to regenerate."
+                "steps 5-9. Use --force-refresh to regenerate."
             )
         else:
             # Step 5: Estimate
@@ -217,6 +222,12 @@ def main() -> None:
                     "Forecast not shipped: it did not clear its own gate. %s",
                     exc,
                 )
+
+            # Step 9: age (METHODOLOGY §14). Descriptive, and separate from
+            # the headline model on purpose: nothing above reads it.
+            from src.model.age import run_age
+
+            _run_step(9, "Age structure and skattekraft", run_age, force_refresh=args.force_refresh)
 
         # ---------------------------------------------------------------
         # Summary

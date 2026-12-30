@@ -4,7 +4,7 @@ Covers METHODOLOGY §13.4 as revised on 2026-09-07.
 
 The old decomposition answered "why did Filipstad grow 1.8 pp below average in
 2024?" — a question about a quantity with no year-to-year persistence, where
-the residual dominated. This one answers "why does Filipstad sit at index 76?",
+the residual dominated. This one answers "why does Filipstad sit at index 82?",
 which is what users ask and where the model explains ~69 %.
 
 The revision that matters: this is **not** a four-bar chart. Only `edu_share`
@@ -22,11 +22,12 @@ import pandas as pd
 import pytest
 
 from src.model import decompose_cross as dc
+from src.model.position import compute_relative_position
 
 
 @pytest.fixture(scope="module")
 def panel() -> pd.DataFrame:
-    return pd.read_parquet(dc._PANEL_PATH)
+    return compute_relative_position(pd.read_parquet(dc._PANEL_PATH))
 
 
 @pytest.fixture(scope="module")
@@ -135,14 +136,14 @@ class TestResidual:
     meaningless here, for two separate reasons:
 
     1. **The denominator goes to zero.** A kommun sitting at the national
-       average has a gap near 0 by definition — Östersund's is 0.27 index
+       average has a gap near 0 by definition — Östersund's is 0.47 index
        points — so its ratio explodes to 43 while its residual is unremarkable.
        The mean of those ratios (2.0) describes the distribution of gaps, not
        the quality of the decomposition.
     2. **The threshold contradicts the R² it is derived from.** The DoD reasons
-       "two identified variables carry R² = 0.688, so this should hold
+       "two identified variables carry R² = 0.691, so this should hold
        comfortably". But R² is a *variance* share: residual variance is
-       1 − 0.688 = 31 %, which in absolute-deviation terms is √0.31 ≈ 56 %.
+       1 − 0.691 = 31 %, which in absolute-deviation terms is √0.31 ≈ 56 %.
        A mean |residual| share under 40 % would require R² ≈ 0.84.
 
     So the DoD's intent — the residual should not dominate — is tested as the
@@ -165,6 +166,23 @@ class TestResidual:
         """The old growth decomposition's residual dominated; this must not."""
         assert result["residual"].abs().mean() < result["total_gap"].abs().mean()
         assert result["residual"].abs().sum() / result["total_gap"].abs().sum() < 0.65
+
+
+class TestOneScale:
+    """The explanation and the headline must be the same index.
+
+    They were not: the gap was measured in SCB's population-weighted index
+    while the ranking, the map and the first page use ours. Filipstad then read
+    18 below the mean at the top of the page and 16.7 below it further down.
+    """
+
+    def test_gap_is_the_headline_index_minus_100_for_every_kommun(self):
+        artifacts = dc._OUTPUT_PATH.parent
+        gap = pd.read_parquet(dc._OUTPUT_PATH).set_index("kommun_kod")["total_gap"]
+        position = pd.read_parquet(artifacts / "position.parquet")
+        index = position[position["year"] == dc.LATEST_YEAR].set_index("kommun_kod")
+        assert len(gap) == 290
+        assert np.allclose(gap, index.loc[gap.index, "relative_position"] - 100.0)
 
 
 class TestArtifact:

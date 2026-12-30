@@ -35,33 +35,33 @@ def test_every_query_runs(con):
 
 def test_index_from_kronor_equals_published(con):
     df = db.run_query(con, "01_index_fran_grunden")
-    assert len(df) == 4930
+    assert len(df) == 5220
     assert (df["index_sql"] - df["index_publicerat"]).abs().max() < 1e-9
 
 
 def test_two_indices_differ_by_level_not_rank(con):
-    row = db.run_query(con, "02_tva_index").set_index("year").loc[2026]
+    row = db.run_query(con, "02_tva_index").set_index("year").loc[2027]
     assert 7 <= row["medelskillnad_indexenheter"] <= 9
     assert row["rangkorrelation"] >= 0.998
 
 
-def test_highest_and_lowest_2026(con):
+def test_highest_and_lowest_2027(con):
     df = db.run_query(con, "03_hogst_och_lagst")
     top, bottom = df.iloc[0], df.iloc[-1]
-    assert (top["kommun_name"], top["kronor_per_invanare"], top["index"]) == ("Danderyd", 517000, 208)
-    assert (bottom["kommun_name"], bottom["kronor_per_invanare"], bottom["index"]) == ("Högsby", 198000, 80)
+    assert (top["kommun_name"], top["kronor_per_invanare"], top["index"]) == ("Danderyd", 542000, 211)
+    assert (bottom["kommun_name"], bottom["kronor_per_invanare"], bottom["index"]) == ("Högsby", 207000, 81)
 
 
-def test_173_fell_in_index_while_all_rose_in_kronor(con):
-    row = db.run_query(con, "04_forflyttning").set_index("year").loc[2026]
-    assert (row["okade_i_kronor"], row["sjonk_i_index"]) == (290, 173)
+def test_167_fell_in_index_while_all_rose_in_kronor(con):
+    row = db.run_query(con, "04_forflyttning").set_index("year").loc[2027]
+    assert (row["okade_i_kronor"], row["sjonk_i_index"]) == (290, 167)
     assert row["max_avvikelse_mot_artefakt"] < 1e-9
 
 
 def test_national_mean_growth(con):
     df = db.run_query(con, "05_riksgenomsnitt").set_index("year")
-    assert (df.loc[2010, "genomsnitt_kr"], df.loc[2026, "genomsnitt_kr"]) == (162909, 248378)
-    assert round(df.loc[2026, "tillvaxt_sedan_start_pct"]) == 52
+    assert (df.loc[2010, "genomsnitt_kr"], df.loc[2027, "genomsnitt_kr"]) == (162909, 257176)
+    assert round(df.loc[2027, "tillvaxt_sedan_start_pct"]) == 58
 
 
 def test_peers_match_the_app_logic(con):

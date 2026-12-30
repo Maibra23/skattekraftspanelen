@@ -2,7 +2,7 @@
 
 The two-way fixed-effects model in ``estimate.py`` asks *within a kommun over
 time, what moves its tax-base growth?* The product asks a different question:
-*why does Filipstad sit at index 76 while Danderyd sits at 191?* That is a
+*why does Filipstad sit at index 82 while Danderyd sits at 209?* That is a
 between-kommun question, and entity fixed effects remove between-kommun
 variation by construction — 98.3 % of the variation in relative position,
 per the 2026-09-04 audit. This module estimates that variation instead of
@@ -12,8 +12,8 @@ deleting it. Same four variables, no entity effects, R2 ~0.69 against 0.008.
 high R2 makes it tempting to forget that. Education share, dependency ratio
 and unemployment are jointly determined with income levels: a kommun whose
 residents earn more attracts more educated residents, and more educated
-residents raise recorded income. Education alone carries R2 = 0.656 of the
-0.690 and correlates +0.810 with the index, so the headline association is
+residents raise recorded income. Education alone carries R2 = 0.658 of the
+0.692 and correlates +0.811 with the index, so the headline association is
 close to a restatement rather than a mechanism. "Raising education by 1 pp
 would raise the tax base" is exactly the claim this module does not support.
 See METHODOLOGY §7.2.
@@ -38,8 +38,8 @@ Between kommuner it explains essentially nothing.
 
 Coefficients are reported primarily as **β × SD**, the effect of a
 one-standard-deviation move in units of the index. Raw betas sit on
-incomparable scales and make ``dependency_ratio``'s −5.55 look larger than
-``edu_share``'s +1.18 when its actual effect is ~15× smaller — audit finding
+incomparable scales and make ``dependency_ratio``'s −6.08 look larger than
+``edu_share``'s +1.28 when its actual effect is ~15× smaller — audit finding
 F6 ("vikter") in another form. Raw betas are kept for reproducibility.
 
 Writes ``artifacts/coefficients_cross.parquet``. The FE model's
@@ -55,6 +55,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.model.position import compute_relative_position
 from src.provenance import analysis_year
 import statsmodels.api as sm
 
@@ -64,8 +65,9 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[2]
 _PANEL_PATH: Path = _PROJECT_ROOT / "data" / "processed" / "panel.parquet"
 _OUTPUT_PATH: Path = _PROJECT_ROOT / "artifacts" / "coefficients_cross.parquet"
 
-#: SCB's published index, riket = 100. The ranking's actual subject.
-Y_VAR = "tax_base_index_riket"
+#: The headline index, the average kommun = 100: the scale the ranking, the map
+#: and the first page use, so the explanation is measured in the same units.
+Y_VAR = "relative_position"
 
 X_VARS: list[str] = [
     "edu_share",
@@ -75,7 +77,7 @@ X_VARS: list[str] = [
 ]
 
 #: Unemployment ends in 2024, so the complete-case panel does too. Position
-#: alone runs to 2026; this model cannot. See artifacts/data_provenance.json.
+#: alone runs to 2027; this model cannot. See artifacts/data_provenance.json.
 LATEST_YEAR: int = analysis_year()
 
 #: Four years is enough to show the intervals overlap and the signs hold,
@@ -200,7 +202,7 @@ def _attach_across_year_range(table: pd.DataFrame) -> pd.DataFrame:
     """Record each variable's β × SD range across years.
 
     Because the yearly intervals overlap, the honest headline is the range —
-    "education: +6.4 to +13.7 index points per SD, stable 2021–2024" — with
+    "education: +6.9 to +15.0 index points per SD, stable 2021–2024" — with
     the latest year as the point estimate, not one year presented alone.
     """
     out = table.copy()
@@ -252,7 +254,7 @@ def run_estimation_cross() -> pd.DataFrame:
         The written DataFrame.
     """
     logger.info("Loading panel from %s", _PANEL_PATH)
-    panel = pd.read_parquet(_PANEL_PATH)
+    panel = compute_relative_position(pd.read_parquet(_PANEL_PATH))
 
     table = build_coefficient_table(panel)
 

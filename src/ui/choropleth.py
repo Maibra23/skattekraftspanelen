@@ -5,9 +5,10 @@ Run scripts/download_geojson.py once before first use to populate data/geo/.
 render_choropleth(data, layer, height, key) creates a polygon-based Folium map
 using data/geo/kommuner.geojson (from okfse/sweden-geojson).  Two layers are
 offered, both on diverging ramps but around different midpoints: relative
-position is centred on riket = 100, five-year drift on zero.  Each layer
+position is centred on the average kommun = 100, five-year drift on zero.  Each layer
 anchors its colours to explicit domain stops, so the neutral colour lands on
-the midpoint exactly rather than halfway along the bar.  Map height is 480 px.
+the midpoint exactly rather than halfway along the bar.  The map opens on
+the whole country.
 build_colormap() and color_for() are public so that a chart showing the same
 quantity can be tinted from the same ramp.  Tooltips show
 municipality name and key metrics.  The map is embedded in Streamlit via
@@ -32,7 +33,7 @@ from src.ui.labels import SWEDISH_LABELS, format_pct, format_sek
 
 #: DIVERGING_SCALE runs orange (low) to blue (high), which is the right
 #: direction for drift: falling behind reads warm, gaining reads cool.
-#: POSITION_SCALE runs purple (below riket) to green (above).
+#: POSITION_SCALE runs purple (below the average kommun) to green (above).
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]
 _GEOJSON_PATH = _PROJECT_ROOT / "data" / "geo" / "kommuner.geojson"
 
@@ -47,9 +48,10 @@ _TILE_URL = (
 _TILE_ATTRIBUTION = "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ"
 _TILE_MAX_ZOOM = 16
 
-# Map viewport centred on Sweden
-_MAP_CENTER = (63.0, 16.5)
-_MAP_ZOOM_START = 5
+# The whole country, from Skåne to Kiruna, in a map 640 px high.  The centre
+# lies north of the middle of Sweden to leave room for the legend at the top.
+_MAP_CENTER = (63.4, 17.0)
+_MAP_ZOOM_START = 4.6
 
 
 # ---------------------------------------------------------------------------
@@ -90,7 +92,7 @@ class MapLayer:
         vmax: Value mapped to the last colour; values above are clipped.
         midpoint: The value the neutral colour sits on, and the value drawn
             for a kommun with no data. Every layer here has one, but they are
-            not the same: a level is centred on riket = 100, a movement on
+            not the same: a level is centred on the mean, 100, a movement on
             zero. This used to be a diverging bool, which conflated "has a
             midpoint" with "that midpoint is zero", and so could not describe
             a level at all.
@@ -99,7 +101,7 @@ class MapLayer:
         legend_ticks: Extra values to mark on the legend bar, beyond the two
             ends and the midpoint. Only for cuts a reader can act on: the
             position ramp marks the POSITION_BANDS cuts at 90 and 110, which
-            are the same cuts the sidebar pills filter on. A drift ramp has
+            are the same cuts the band pills filter on. A drift ramp has
             none, because its inner stops are interpolation points and mean
             nothing on their own.
         legend_caption: Caption under the legend gradient.
@@ -122,7 +124,7 @@ class MapLayer:
 
 #: The two layers the plan specifies. Both diverge, but around different
 #: midpoints and in different hues, and that separation is deliberate:
-#: position is a level centred on riket = 100, drift is a signed movement
+#: position is a level centred on the mean, 100, drift is a signed movement
 #: centred on zero. They must never share a palette, because a reader toggling
 #: between them has to be able to tell which one is on screen. Neither ramp
 #: ends in red and green, which would restate the retired vulnerability claim
@@ -136,12 +138,12 @@ MAP_LAYERS: dict[str, MapLayer] = {
         # Not evenly spaced. The domain is clipped to 80-130, which is not
         # symmetric about 100, so even spacing would drop the neutral colour
         # on 105 and paint every kommun between 100 and 105 as though it sat
-        # below the national average. The inner stops fall on the
-        # POSITION_BANDS cuts, so the map changes colour where the sidebar
+        # below the average. The inner stops fall on the
+        # POSITION_BANDS cuts, so the map changes colour where the band
         # pills change band.
         stops=[80.0, 90.0, 100.0, 110.0, 130.0],
         # Clipped to the body of the distribution: the median kommun sits at
-        # 96.6 and the maximum at 208, so an unclipped ramp would render nine
+        # 97 and the maximum at 211, so an unclipped ramp would render nine
         # kommuner in ten as one indistinguishable colour.
         vmin=80.0,
         vmax=130.0,
@@ -309,9 +311,9 @@ def _format_tooltip_columns(df: pd.DataFrame) -> pd.DataFrame:
 def render_choropleth(
     data: pd.DataFrame,
     layer: "str | MapLayer" = "position",
-    height: int = 480,
+    height: int = 640,
     key: str = "kss_choropleth",
-) -> None:
+) -> str | None:
     """Render an interactive Folium choropleth in Streamlit.
 
     The colour scale comes from the selected layer, and the layers do not share
@@ -325,11 +327,14 @@ def render_choropleth(
         layer: A MAP_LAYERS key, a layer's Swedish label, or a MapLayer.
         height: Map height in pixels.
         key: Streamlit component key for st_folium.
+
+    Returns:
+        The code of the kommun that was clicked last, or None.
     """
     map_layer = layer if isinstance(layer, MapLayer) else resolve_layer(layer)
     if not _GEOJSON_PATH.exists():
         st.warning(SWEDISH_LABELS["choropleth_missing_geojson"])
-        return
+        return None
 
     geojson = _load_geojson()
 
@@ -352,7 +357,7 @@ def render_choropleth(
     # Style function.  A kommun with no value for this layer is drawn at the
     # layer's midpoint by color_for, which is the only neutral a diverging
     # ramp has: painting it at the bottom of the ramp would assert that it
-    # sits far below riket, which is a claim about missing data.
+    # sits far below the average, which is a claim about missing data.
     def style_function(feature):
         kod = _extract_kommun_kod(feature)
         row = lookup.get(kod, {})
@@ -360,7 +365,7 @@ def render_choropleth(
             "fillColor": color_for(map_layer, row.get(map_layer.column), colormap),
             # Not white.  Both ramps are near-white at the midpoint, and a
             # white stroke on that fill erases the border of every kommun
-            # sitting close to riket, which is most of them.
+            # sitting close to the average, which is most of them.
             "color": "#C8CCD2",
             "weight": 0.5,
             "fillOpacity": 0.8,
@@ -400,14 +405,13 @@ def render_choropleth(
             localize=False,
             sticky=True,
             style=(
-                "background-color: white; "
+                "background-color: #FEFEFC; "
                 "border: 1px solid #ccc; "
-                "border-radius: 4px; "
                 "padding: 8px 12px; "
-                "font-family: Source Sans 3, sans-serif; "
-                "font-size: 12px; "
-                "color: #1A1A2E; "
-                "box-shadow: 0 2px 6px rgba(0,0,0,0.15);"
+                "font-family: Epilogue, sans-serif; "
+                "font-size: 14px; "
+                "color: #17181A; "
+                "box-shadow: none;"
             ),
         ),
     ).add_to(m)
@@ -429,15 +433,19 @@ def render_choropleth(
     """
     m.get_root().html.add_child(folium.Element(hide_selection_css))
 
-    # Render in Streamlit (feature_group_to_add=[] prevents selection rectangle)
-    st_folium(
+    # Render in Streamlit (feature_group_to_add=[] prevents selection rectangle).
+    # Only a click on a kommun is sent back, so panning and zooming never rerun
+    # the page.
+    state = st_folium(
         m,
         height=height,
         use_container_width=True,
         key=key,
-        returned_objects=[],
+        returned_objects=["last_active_drawing"],
         feature_group_to_add=[],
     )
+    clicked = (state or {}).get("last_active_drawing")
+    return _extract_kommun_kod(clicked) if clicked else None
 
 
 # ---------------------------------------------------------------------------
@@ -458,6 +466,7 @@ def build_base_map() -> folium.Map:
     return folium.Map(
         location=list(_MAP_CENTER),
         zoom_start=_MAP_ZOOM_START,
+        zoom_snap=0.1,
         tiles=_TILE_URL,
         attr=_TILE_ATTRIBUTION,
         max_zoom=_TILE_MAX_ZOOM,
@@ -529,30 +538,26 @@ def _build_responsive_legend(layer: MapLayer) -> str:
             pointer-events: none;
         }}
         .kss-legend {{
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 4px;
+            background: #FEFEFC;
+            border: 1px solid #DEDED9;
             padding: 6px 10px;
-            box-shadow: 0 1px 4px rgba(0,0,0,0.15);
-            font-family: Source Sans 3, system-ui, sans-serif;
-            font-size: 10px;
+            font-family: Epilogue, system-ui, sans-serif;
+            font-size: 14px;
+            line-height: 1.3;
             max-width: 100%;
             box-sizing: border-box;
         }}
         .kss-legend-caption {{
-            color: #1A1A2E;
+            color: #17181A;
             font-weight: 500;
             margin-bottom: 3px;
             text-align: center;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
         }}
         .kss-legend-bar {{
             position: relative;
             height: 8px;
             width: 100%;
             background: linear-gradient(to right, {gradient_stops});
-            border-radius: 2px;
             margin-bottom: 3px;
         }}
         .kss-legend-bar i {{
@@ -560,16 +565,15 @@ def _build_responsive_legend(layer: MapLayer) -> str:
             top: 0;
             bottom: 0;
             width: 1px;
-            background: rgba(26, 26, 46, 0.25);
+            background: rgba(23, 24, 26, 0.25);
         }}
         .kss-legend-bar i.kss-legend-mid {{
-            background: rgba(26, 26, 46, 0.55);
+            background: rgba(23, 24, 26, 0.55);
         }}
         .kss-legend-labels {{
             position: relative;
-            height: 12px;
-            color: #6B7280;
-            font-size: 9px;
+            height: 18px;
+            color: #3A3C40;
         }}
         .kss-legend-labels span {{
             position: absolute;
@@ -581,7 +585,7 @@ def _build_responsive_legend(layer: MapLayer) -> str:
             transform: none;
         }}
         .kss-legend-labels span.kss-mid {{
-            color: #1A1A2E;
+            color: #17181A;
             font-weight: 600;
         }}
     </style>

@@ -1,50 +1,36 @@
-"""Color tokens, global CSS string, and inject_css() helper for Streamlit pages.
+"""Colour tokens, the shared style sheet, and inject_css() for every page.
 
-Defines the COLORS dict (primary navy, accent gold, risk-level colors, and
-neutral palette), the DIVERGING_SCALE, POSITION_SCALE and CHART_PALETTE
-lists, and GLOBAL_CSS which imports Source Sans 3 and IBM Plex Mono from
-Google Fonts and applies the design system layout rules.  The inject_css()
-function injects GLOBAL_CSS via st.html().
-
-Note: CSS class names use the 'shai-' prefix for visual fidelity to the SHAI
-reference design; only the brand mark is replaced with 'KSS'.
+Defines the COLORS dict, the DIVERGING_SCALE, POSITION_SCALE and CHART_PALETTE
+lists, and GLOBAL_CSS with the rules all pages share. Epilogue and IBM Plex
+Mono are served by the app itself, see .streamlit/config.toml. The rules for
+the yellow board and the first page are in src/ui/answer.py.
 """
 
 import streamlit as st
 
 # ---------------------------------------------------------------------------
-# Color tokens (PRD §6.1, locked)
+# Colour tokens
 # ---------------------------------------------------------------------------
 
 COLORS = {
-    "primary": "#0B1F3F",  # Navy — sidebar, KPI bars, hero
-    "primary_light": "#1B2A4A",  # Lighter navy — hero gradient mid
-    "secondary": "#4A6FA5",  # Blue — chart series 1
-    "accent": "#C4A35A",  # Gold — eyebrows, brand bar, active
-    "low_risk": "#2E7D5B",  # Green — låg risk
-    "medium_risk": "#D4A03C",  # Amber — medel risk
-    "high_risk": "#B94A48",  # Red — hög risk
-    "bg": "#F7F8FA",
-    "card_bg": "#FFFFFF",
-    "text_primary": "#1A1A2E",
-    "text_secondary": "#6B7280",
-    "text_tertiary": "#9CA3AF",
-    "border": "#EEF0F3",
-    "grid": "#E5E7EB",
-    "hover": "#F9FAFB",
-    # Sign encoding for bars and deltas.  Named for what they mean rather than
-    # for risk: after the cutover the charts show contributions and effects,
-    # not risk classes.  Endpoints of DIVERGING_SCALE.
-    "negative": "#C2670A",
-    "positive": "#2E75A8",
+    "primary": "#17181A",  # Ink
+    "secondary": "#0F766E",  # Teal, the one accent
+    "accent": "#0F766E",  # Same teal, a second name used by older rules
+    "bg": "#F6F6F3",
+    "card_bg": "#FEFEFC",
+    "text_primary": "#17181A",
+    "text_secondary": "#3A3C40",
+    "text_tertiary": "#5C5F64",
+    "border": "#DEDED9",
+    "grid": "#DEDED9",
 }
 
 # Diverging scale, orange (low/negative) through neutral to blue (high/positive).
 # Replaced a green-to-red ramp on 2026-09-07: red-green colour deficiency affects
 # roughly 8 % of men, and after the T1.2 cutover this ramp encodes five-year
 # drift, which is a headline layer rather than a decorative one.  Hues are taken
-# from the Okabe-Ito colour-blind-safe set and muted to match the navy/gold
-# brand.  Blue reads as "higher" here and on the sequential position ramp, so
+# from the Okabe-Ito colour-blind-safe set and muted to match the
+# page.  Blue reads as "higher" here and on the sequential position ramp, so
 # the two agree rather than competing.
 DIVERGING_SCALE = [
     "#8C4A02",
@@ -60,8 +46,8 @@ DIVERGING_SCALE = [
 # This replaced a single-hue sequential ramp on 2026-09-12.  The argument for
 # the sequential ramp was that a diverging palette implies a meaningful
 # midpoint and an index level has none; that was wrong about this index.
-# Riket = 100 is a real midpoint, because the only thing the number says is
-# whether a kommun sits above or below the national average.  What the ramp
+# The mean, 100, is a real midpoint, because the only thing the number says is
+# whether a kommun sits above or below the average kommun.  What the ramp
 # must not do is imply that below is *bad*, which is the retired
 # vulnerability claim, so the endpoints are not red and green.
 #
@@ -78,7 +64,7 @@ POSITION_SCALE = [
     "#6A4C93",
     # Stop 90: light purple, the "under 90" band cut.
     "#B9A5D6",
-    # Stop 100: neutral, riket.
+    # Stop 100: neutral, the average kommun.
     "#EEF0F3",
     # Stop 110: sage, the "over 110" band cut.
     "#A8C4A4",
@@ -98,811 +84,299 @@ CHART_PALETTE = [
 ]
 
 # ---------------------------------------------------------------------------
-# Global CSS (PRD §6.2, §6.3)
+# Global CSS
 # ---------------------------------------------------------------------------
 
 GLOBAL_CSS = """
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@300;400;600;700&display=swap');
-
 :root {
-    --color-primary: %(primary)s;
-    --color-primary-light: %(primary_light)s;
-    --color-secondary: %(secondary)s;
+    --color-ink: %(primary)s;
+    --color-text: %(text_secondary)s;
+    --color-muted: %(text_tertiary)s;
     --color-accent: %(accent)s;
-    --color-low-risk: %(low_risk)s;
-    --color-medium-risk: %(medium_risk)s;
-    --color-high-risk: %(high_risk)s;
-    --color-bg: %(bg)s;
-    --color-card-bg: %(card_bg)s;
-    --color-text-primary: %(text_primary)s;
-    --color-text-secondary: %(text_secondary)s;
-    --color-text-tertiary: %(text_tertiary)s;
-    --color-border: %(border)s;
-    --color-grid: %(grid)s;
-    --color-hover: %(hover)s;
-    --font-sans: 'Source Sans 3', sans-serif;
-    --font-mono: 'IBM Plex Mono', monospace;
+    --color-well: %(bg)s;
+    --color-paper: %(card_bg)s;
+    --color-rule: %(border)s;
 }
 
 /* ---- Hide Streamlit chrome ---- */
-#MainMenu {visibility: hidden;}
-footer {visibility: hidden;}
-header[data-testid="stHeader"] {display: none;}
-div[data-testid="stDecoration"] {display: none;}
+#MainMenu, footer {visibility: hidden;}
+header[data-testid="stHeader"],
+div[data-testid="stDecoration"],
 div[data-testid="stToolbar"] {display: none;}
 
-/* ---- Hide auto-generated sidebar page navigation ---- */
-div[data-testid="stSidebarNav"] {display: none !important;}
-section[data-testid="stSidebar"] > div > div > div > ul {display: none !important;}
-section[data-testid="stSidebar"] nav {display: none !important;}
-
-/* ---- Base layout ---- */
-.main .block-container {
-    padding: 32px 40px !important;
-    max-width: 1480px !important;
+/* ---- Sections ----
+   A section is one thin line and space above it. No box, no shadow. */
+[class*="st-key-sec_"] {
+    border-top: 1px solid var(--color-rule);
+    padding-top: 40px;
+    margin-top: 40px;
 }
 
-section[data-testid="stSidebar"] {
-    background-color: var(--color-primary) !important;
-}
-
-/* Desktop only: lock sidebar open and hide its toggle */
-@media (min-width: 769px) {
-    section[data-testid="stSidebar"] {
-        width: 260px !important;
-        min-width: 260px !important;
-        max-width: 260px !important;
-        transform: none !important;
-        transition: none !important;
-    }
-
-    button[data-testid="stSidebarCollapse"],
-    button[data-testid="baseButton-headerNoPadding"],
-    section[data-testid="stSidebar"] button[kind="headerNoPadding"],
-    div[data-testid="collapsedControl"] {
-        display: none !important;
-    }
-
-    section[data-testid="stSidebar"][aria-expanded="false"] {
-        display: block !important;
-        width: 260px !important;
-        min-width: 260px !important;
-        margin-left: 0 !important;
-        transform: none !important;
-    }
-}
-
-section[data-testid="stSidebar"] .block-container {
-    padding-top: 0 !important;
-}
-
-/* Force all sidebar text to be light on navy background */
-section[data-testid="stSidebar"],
-section[data-testid="stSidebar"] * {
-    color: rgba(255, 255, 255, 0.65) !important;
-}
-
-section[data-testid="stSidebar"] .shai-brand-mark {
-    color: var(--color-accent) !important;
-}
-
-section[data-testid="stSidebar"] .shai-brand-title {
-    color: #FFFFFF !important;
-}
-
-section[data-testid="stSidebar"] .shai-sidebar-nav a.active {
-    color: var(--color-primary) !important;
-}
-
-/* ---- Typography ---- */
-html, body, [class*="css"] {
-    font-family: var(--font-sans) !important;
-    color: var(--color-text-primary);
-}
-
-/* ---- Hero block ---- */
-.shai-hero {
-    background: linear-gradient(135deg, var(--color-primary) 0%%, var(--color-primary-light) 100%%);
-    border-left: 4px solid var(--color-accent);
-    border-radius: 4px;
-    padding: 36px 40px;
-    margin-bottom: 24px;
-    color: #FFFFFF;
-}
-
-.shai-hero .shai-eyebrow {
-    font-family: var(--font-sans);
-    font-size: 11px;
+/* A link to another page, in running text. */
+[class*="st-key-sec_"] a[data-testid="stPageLink-NavLink"] {padding-inline: 0;}
+[class*="st-key-sec_"] a[data-testid="stPageLink-NavLink"] p {
+    font-size: 17px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--color-accent);
-    margin-bottom: 8px;
+    text-decoration: underline;
+    text-underline-offset: .2em;
 }
+[class*="st-key-sec_"] [data-testid="stElementContainer"]:has([data-testid="stPageLink"]) + div .kb-p {margin-top: -8px;}
 
-.shai-hero h1 {
-    font-family: var(--font-sans);
-    font-size: clamp(24px, 3vw, 36px);
-    font-weight: 700;
-    color: #FFFFFF;
-    margin: 0 0 12px 0;
-    line-height: 1.2;
-}
-
-.shai-hero .shai-lead {
-    font-family: var(--font-sans);
-    font-size: 15px;
-    font-weight: 300;
-    color: rgba(255, 255, 255, 0.85);
-    line-height: 1.6;
-    max-width: 720px;
-}
-
-/* ---- Data vintage strip ---- */
-/* The panel is ragged: position runs to a later year than the structural
-   variables, so every page states which year each number comes from. */
-.shai-vintage {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--color-text-tertiary);
-    letter-spacing: 0.2px;
-    margin: 4px 0 12px 0;
-}
-
-/* ---- Page title block ---- */
-.shai-page-title {
-    margin-bottom: 24px;
-}
-
-.shai-page-title .shai-eyebrow {
-    font-family: var(--font-sans);
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--color-accent);
-    margin-bottom: 4px;
-}
-
-.shai-page-title h1 {
-    font-family: var(--font-sans);
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--color-text-primary);
-    margin: 0 0 4px 0;
-}
-
-.shai-page-title .shai-subtitle {
-    font-family: var(--font-sans);
-    font-size: 14px;
-    color: var(--color-text-secondary);
-}
-
-.shai-page-title .shai-year {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--color-accent);
-    float: right;
-    margin-top: -38px;
-}
-
-/* ---- KPI card ---- */
-.shai-kpi {
-    background: var(--color-card-bg);
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
-    padding: 18px 20px;
+/* ---- Section heading, with the '?' that explains its words ----
+   Pure CSS so it needs no rerun: revealed on hover and on keyboard focus.
+   The heading runs inline so that the '?' follows its last word. */
+.kb-head {
     position: relative;
-    border-left: 3px solid var(--color-primary);
-}
-
-.shai-kpi.variant-danger {
-    border-left-color: var(--color-high-risk);
-}
-
-.shai-kpi.variant-success {
-    border-left-color: var(--color-low-risk);
-}
-
-.shai-kpi .shai-kpi-label {
-    font-family: var(--font-sans);
-    font-size: 10.5px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--color-text-secondary);
-    margin-bottom: 6px;
-}
-
-.shai-kpi .shai-kpi-value {
-    font-family: var(--font-sans);
-    font-size: 32px;
+    max-width: 22ch;
+    font-size: clamp(24px, 2.4vw, 34px);
     font-weight: 700;
-    color: var(--color-text-primary);
-    font-variant-numeric: tabular-nums;
-    line-height: 1.1;
+    line-height: 1.05;
+    letter-spacing: -.04em;
+    text-wrap: balance;
 }
 
-.shai-kpi .shai-kpi-delta {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 500;
-    margin-top: 6px;
-}
+.stHtml .kb-head h2 {display: inline;}
 
-.shai-kpi .shai-kpi-delta.delta-up {
-    color: var(--color-low-risk);
-}
-
-.shai-kpi .shai-kpi-delta.delta-down {
-    color: var(--color-high-risk);
-}
-
-.shai-kpi .shai-kpi-delta.delta-flat {
-    color: var(--color-text-tertiary);
-}
-
-/* ---- Card ---- */
-.shai-card {
-    background: var(--color-card-bg);
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
-    padding: 22px 24px;
-    margin-bottom: 24px;
-}
-
-.shai-card-header {
-    border-bottom: 1px solid var(--color-border);
-    padding-bottom: 12px;
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.shai-card-header h3 {
-    font-family: var(--font-sans);
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--color-text-primary);
-    margin: 0;
-}
-
-.shai-card-header .shai-tag {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 500;
-    color: var(--color-text-tertiary);
-    background: var(--color-bg);
-    padding: 2px 8px;
-    border-radius: 3px;
-}
-
-.shai-card-header .shai-subtitle {
-    font-family: var(--font-sans);
-    font-size: 12px;
-    color: var(--color-text-secondary);
-    margin-top: 2px;
-}
-
-/* ---- Contextual help: the '?' beside a card heading ----
-   Replaces the one-page glossary expander. Pure CSS so it needs no rerun:
-   revealed on hover and on keyboard focus, dismissed by moving away. The
-   popup is absolutely positioned and sits above the card border, so nothing
-   in the flow shifts when it opens. */
-.shai-card-title-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.shai-help {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    cursor: help;
-    outline: none;
-}
-
-.shai-help-mark {
+.kb-help {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 15px;
-    height: 15px;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin: -10px 0;
+    vertical-align: middle;
+    letter-spacing: 0;
+    cursor: help;
+}
+
+.kb-help-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
     border-radius: 50%%;
-    border: 1px solid var(--color-border);
-    background: var(--color-bg);
-    color: var(--color-text-tertiary);
-    font-family: var(--font-sans);
-    font-size: 10px;
+    border: 1px solid var(--color-muted);
+    color: var(--color-ink);
+    font-size: 14px;
     font-weight: 700;
     line-height: 1;
-    transition: color 0.12s ease, border-color 0.12s ease;
 }
 
-.shai-help:hover .shai-help-mark,
-.shai-help:focus-visible .shai-help-mark {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
+.kb-help:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -4px;
 }
 
-.shai-help-pop {
-    visibility: hidden;
-    opacity: 0;
+.kb-help-pop {
+    display: none;
     position: absolute;
-    top: calc(100%% + 8px);
+    top: 100%%;
     left: 0;
     z-index: 999;
-    width: 340px;
-    max-width: 78vw;
-    padding: 12px 14px;
-    background: var(--color-card-bg);
-    border: 1px solid var(--color-border);
-    border-radius: 6px;
-    box-shadow: 0 6px 20px rgba(26, 26, 46, 0.14);
-    font-family: var(--font-sans);
-    font-size: 12px;
+    width: min(420px, 90vw);
+    padding: 16px;
+    background: var(--color-paper);
+    border: 1px solid var(--color-ink);
+    font-size: 15px;
     font-weight: 400;
     line-height: 1.5;
-    color: var(--color-text-secondary);
-    text-align: left;
-    white-space: normal;
-    transition: opacity 0.12s ease;
+    text-wrap: wrap;
+    color: var(--color-text);
 }
 
-.shai-help:hover .shai-help-pop,
-.shai-help:focus-visible .shai-help-pop {
-    visibility: visible;
-    opacity: 1;
-}
+.kb-help:hover .kb-help-pop,
+.kb-help:focus .kb-help-pop {display: block;}
+.kb-help-item {display: block;}
+.kb-help-item + .kb-help-item {margin-top: 8px;}
+.kb-help-item strong {color: var(--color-ink);}
 
-.shai-help-item {
-    display: block;
-}
+/* ---- A heading under a section heading ---- */
+.kb-h3 {margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--color-ink);}
 
-.shai-help-item + .shai-help-item {
-    margin-top: 8px;
-}
-
-.shai-help-item strong {
-    color: var(--color-text-primary);
-}
-
-/* Near the right edge the popup would run off the card, so the last help in
-   a row opens leftwards instead. */
-.shai-help.align-right .shai-help-pop {
-    left: auto;
-    right: 0;
-}
-
-/* ---- Risk pill ---- */
-.shai-pill {
-    display: inline-block;
-    font-family: var(--font-sans);
-    font-size: 11px;
-    font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 12px;
-    text-transform: capitalize;
-}
-
-.shai-pill.risk-lag {
-    background: rgba(46, 125, 91, 0.12);
-    color: var(--color-low-risk);
-}
-
-.shai-pill.risk-medel {
-    background: rgba(212, 160, 60, 0.12);
-    color: var(--color-medium-risk);
-}
-
-.shai-pill.risk-hog {
-    background: rgba(185, 74, 72, 0.12);
-    color: var(--color-high-risk);
-}
-
-/* ---- Stat strip ---- */
-.shai-stat-strip {
-    display: flex;
-    gap: 0;
-    margin-bottom: 24px;
-}
-
-.shai-stat-cell {
-    flex: 1;
-    text-align: center;
-    padding: 16px 12px;
-    background: var(--color-card-bg);
-    border: 1px solid var(--color-border);
-    border-right: none;
-}
-
-.shai-stat-cell:first-child {
-    border-radius: 4px 0 0 4px;
-}
-
-.shai-stat-cell:last-child {
-    border-right: 1px solid var(--color-border);
-    border-radius: 0 4px 4px 0;
-}
-
-.shai-stat-cell .shai-stat-value {
-    font-family: var(--font-mono);
-    font-size: 22px;
-    font-weight: 500;
-    color: var(--color-text-primary);
-    display: block;
-}
-
-.shai-stat-cell .shai-stat-label {
-    font-family: var(--font-sans);
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--color-text-tertiary);
-    margin-top: 4px;
-    display: block;
-}
-
-/* ---- Pipeline steps ---- */
-.shai-pipeline {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0;
-    margin: 24px 0;
-    flex-wrap: wrap;
-}
-
-.shai-pipeline-step {
-    text-align: center;
-    padding: 14px 20px;
-    background: var(--color-card-bg);
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
-    min-width: 140px;
-}
-
-.shai-pipeline-step .shai-step-num {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    color: var(--color-accent);
-    display: block;
-    margin-bottom: 4px;
-}
-
-.shai-pipeline-step .shai-step-label {
-    font-family: var(--font-sans);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--color-text-primary);
-}
-
-.shai-pipeline-arrow {
-    font-size: 20px;
-    color: var(--color-accent);
-    padding: 0 8px;
-}
-
-/* ---- Navigation card ---- */
-.shai-nav-card {
-    background: var(--color-card-bg);
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
-    padding: 20px 24px;
-    transition: border-color 0.2s;
-    cursor: pointer;
-}
-
-.shai-nav-card:hover {
-    border-color: var(--color-accent);
-}
-
-.shai-nav-card h4 {
-    font-family: var(--font-sans);
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--color-text-primary);
-    margin: 0 0 6px 0;
-}
-
-.shai-nav-card p {
-    font-family: var(--font-sans);
-    font-size: 13px;
-    color: var(--color-text-secondary);
+/* ---- A row of figures ---- */
+.stHtml .kb-figs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px 40px;
+    list-style: none;
     margin: 0;
-    line-height: 1.5;
+    padding: 0;
 }
 
-/* ---- Source pills ---- */
-.shai-source-pill {
-    display: inline-block;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    font-weight: 500;
-    color: var(--color-text-secondary);
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    padding: 4px 12px;
-    border-radius: 12px;
-    margin: 3px 4px;
-}
-
-/* ---- Footer ---- */
-.shai-footer {
-    text-align: center;
-    padding: 20px 0 8px 0;
-    margin-top: 32px;
-    border-top: 1px solid var(--color-border);
-}
-
-.shai-footer .shai-footer-source {
-    font-family: var(--font-sans);
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--color-text-tertiary);
-}
-
-.shai-footer .shai-footer-version {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    color: var(--color-text-tertiary);
-    background: var(--color-bg);
-    padding: 2px 8px;
-    border-radius: 3px;
-    margin-left: 8px;
-}
-
-/* ---- Table styling ---- */
-div[data-testid="stDataFrame"] th {
-    font-family: var(--font-sans) !important;
-    font-size: 10.5px !important;
-    font-weight: 600 !important;
-    text-transform: uppercase !important;
-}
-
-div[data-testid="stDataFrame"] td {
-    font-family: var(--font-mono) !important;
-    font-size: 12px !important;
-}
-
-/* ---- Sidebar styling ---- */
-.shai-sidebar-brand {
-    padding: 20px 16px 16px 16px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    margin-bottom: 16px;
-}
-
-.shai-sidebar-brand .shai-brand-bar {
-    width: 32px;
-    height: 3px;
-    background: var(--color-accent);
-    margin-bottom: 12px;
-}
-
-.shai-sidebar-brand .shai-brand-mark {
-    font-family: var(--font-mono);
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--color-accent);
-    letter-spacing: 2px;
-}
-
-.shai-sidebar-brand .shai-brand-title {
-    font-family: var(--font-sans);
-    font-size: 16px;
-    font-weight: 700;
-    color: #FFFFFF;
-    margin-top: 4px;
-}
-
-.shai-sidebar-brand .shai-brand-sub {
-    font-family: var(--font-sans);
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.5);
-}
-
-.shai-sidebar-nav a {
-    display: block;
-    font-family: var(--font-sans);
-    font-size: 13px;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.65);
-    padding: 8px 16px;
-    text-decoration: none;
-    border-radius: 4px;
-    margin-bottom: 2px;
-    transition: all 0.15s;
-}
-
-.shai-sidebar-nav a:hover {
-    color: #FFFFFF;
-    background: rgba(255, 255, 255, 0.06);
-}
-
-.shai-sidebar-nav a.active {
-    color: var(--color-primary);
-    background: var(--color-accent);
-}
-
-.shai-sidebar-section-label {
-    font-family: var(--font-sans);
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: rgba(255, 255, 255, 0.35);
-    padding: 12px 16px 6px 16px;
-}
-
-.shai-sidebar-footer {
-    padding: 16px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    margin-top: 16px;
-}
-
-.shai-sidebar-footer p {
-    font-family: var(--font-sans);
-    font-size: 10px;
-    color: rgba(255, 255, 255, 0.35);
-    margin: 0 0 4px 0;
-    line-height: 1.5;
-}
-
-.shai-sidebar-footer .shai-footer-version {
-    font-family: var(--font-mono);
-    font-size: 9px;
-    color: rgba(255, 255, 255, 0.25);
-    background: rgba(255, 255, 255, 0.05);
-    padding: 2px 6px;
-    border-radius: 3px;
-}
-
-/* ---- Risk legend ---- */
-.shai-risk-legend {
-    padding: 8px 16px;
-}
-
-.shai-risk-legend-item {
+.stHtml .kb-figs li {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    justify-content: space-between;
     gap: 8px;
-    padding: 3px 0;
+    margin: 0;
+    padding: 12px 0 0;
+    border-top: 2px solid var(--color-ink);
+    font-size: 15px;
+    line-height: 1.35;
+    color: var(--color-text);
 }
 
-.shai-risk-legend-dot {
+.kb-figs b {
+    font-size: clamp(22px, 2vw, 30px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -.03em;
+    color: var(--color-ink);
+}
+
+/* ---- A small table that wraps instead of hiding its last column ---- */
+.kb-table {
+    width: 100%%;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--color-text);
+}
+
+.kb-table th, .kb-table td {
+    border: 0;
+    border-bottom: 1px solid var(--color-rule);
+    padding: 12px 16px 12px 0;
+    text-align: left;
+    vertical-align: baseline;
+}
+
+.kb-table thead th {
+    border-bottom-color: var(--color-ink);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-ink);
+}
+
+.kb-table tbody th {font-weight: 600; color: var(--color-ink);}
+.kb-table th:last-child, .kb-table td:last-child {padding-right: 0;}
+
+/* ---- The model as a flow: what goes in, the model, what comes out ---- */
+.kb-flow {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) 56px minmax(0, 4fr) 56px minmax(0, 4fr);
+    align-items: center;
+    font-size: 16px;
+    color: var(--color-ink);
+}
+
+.kb-flow p {margin: 0 0 8px; font-size: 15px; line-height: 1.4; color: var(--color-text);}
+.kb-flow p:not(:first-child) {margin-top: 24px;}
+
+.stHtml .kb-flow ul {list-style: none; margin: 0; padding: 0; display: grid; gap: 8px;}
+
+.stHtml .kb-flow li {
+    margin: 0;
+    padding: 12px 16px;
+    border: 2px solid var(--color-ink);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.stHtml .kb-flow li.unsure {border: 1px dashed var(--color-muted); font-weight: 400; color: var(--color-text);}
+.stHtml .kb-flow li.out {border: 1px solid var(--color-muted); background: var(--color-well);}
+
+.kb-flow-model {
+    padding: 24px 16px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-weight: 700;
+    text-align: center;
+}
+
+.kb-flow-model span {display: block; font-size: 15px; font-weight: 400;}
+
+/* The arrow is a line and a head drawn with borders. */
+.kb-flow-arrow {position: relative; height: 16px;}
+.kb-flow-arrow::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 9px;
+    top: 7px;
+    height: 2px;
+    background: var(--color-accent);
+}
+.kb-flow-arrow::after {
+    content: "";
+    position: absolute;
+    right: 9px;
+    top: 3px;
     width: 8px;
     height: 8px;
-    border-radius: 50%%;
-    flex-shrink: 0;
+    border: solid var(--color-accent);
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+    box-sizing: content-box;
 }
 
-.shai-risk-legend-label {
-    font-family: var(--font-sans);
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.6);
+/* ---- Numbered steps ---- */
+.stHtml .kb-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px 40px;
+    list-style: none;
+    counter-reset: step;
+    margin: 0;
+    padding: 0;
 }
 
-/* ---- Coefficient bars ---- */
-.shai-coef-bar-container {
-    margin: 6px 0;
+.stHtml .kb-steps li {
+    counter-increment: step;
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--color-text);
 }
 
-.shai-coef-bar-label {
-    font-family: var(--font-sans);
-    font-size: 12px;
-    color: var(--color-text-primary);
-    margin-bottom: 3px;
-}
+.kb-steps b {display: block; margin-bottom: 4px; font-size: 17px; color: var(--color-ink);}
+.kb-steps b::before {content: counter(step) ". ";}
 
-.shai-coef-bar-meta {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--color-text-secondary);
-    margin-top: 2px;
-}
-
-/* ---- Sidebar pills (st.pills risk filter) ---- */
-section[data-testid="stSidebar"] div[data-testid="stButtonGroup"] button {
-    font-family: var(--font-mono) !important;
-    font-size: 11px !important;
-    font-weight: 500 !important;
-    color: rgba(255, 255, 255, 0.65) !important;
-    background: transparent !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    border-radius: 4px !important;
-    padding: 4px 10px !important;
-    transition: all 0.15s;
-}
-
-section[data-testid="stSidebar"] div[data-testid="stButtonGroup"] button:hover {
-    color: #FFFFFF !important;
-    background: rgba(255, 255, 255, 0.06) !important;
-    border-color: rgba(255, 255, 255, 0.2) !important;
-}
-
-section[data-testid="stSidebar"] div[data-testid="stButtonGroup"] button[data-testid="stBaseButton-pillsActive"] {
-    color: var(--color-primary) !important;
-    background: var(--color-accent) !important;
-    border-color: var(--color-accent) !important;
-    font-weight: 500 !important;
-}
-
-/* ---- Sidebar st.page_link styling ---- */
-section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] {
-    font-family: var(--font-sans) !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    color: rgba(255, 255, 255, 0.65) !important;
-    padding: 8px 16px !important;
-    border-radius: 4px !important;
-    text-decoration: none !important;
-    transition: all 0.15s;
-}
-
-section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"]:hover {
-    color: #FFFFFF !important;
-    background: rgba(255, 255, 255, 0.06) !important;
-}
-
-/* ---- Sidebar label colors ---- */
-section[data-testid="stSidebar"] label,
-section[data-testid="stSidebar"] .stSelectbox label {
-    color: rgba(255, 255, 255, 0.5) !important;
-}
-
-/* ---- Download button styling ---- */
-button[data-testid="stDownloadButton"] {
-    font-family: var(--font-sans) !important;
-    font-size: 12px !important;
-    font-weight: 600 !important;
-    border: 1px solid var(--color-border) !important;
-    border-radius: 4px !important;
-}
-
-/* ---- Selectbox on kommun page ---- */
-div[data-testid="stSelectbox"] label {
-    font-family: var(--font-sans) !important;
-    font-size: 10.5px !important;
-    font-weight: 600 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.5px !important;
-    color: var(--color-text-secondary) !important;
-}
-
-/* ---- Link button styling ---- */
-a[data-testid="stLinkButton"] {
-    font-family: var(--font-sans) !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-}
-
-/* ---- Summary text box ---- */
-.shai-summary {
-    font-family: var(--font-sans);
-    font-size: 14px;
-    color: var(--color-text-secondary);
-    background: var(--color-bg);
-    border-left: 3px solid var(--color-accent);
-    padding: 14px 20px;
-    margin-bottom: 24px;
-    border-radius: 0 4px 4px 0;
-    line-height: 1.6;
-}
-
-/* ---- Explanation text ---- */
-.shai-explanation {
-    font-family: var(--font-sans);
-    font-size: 13px;
-    color: var(--color-text-secondary);
-    margin-bottom: 12px;
+/* ---- Terms and what they mean ---- */
+.stHtml .kb-defs {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-ink);
+    font-size: 16px;
     line-height: 1.5;
 }
+
+.stHtml .kb-defs dt, .stHtml .kb-defs dd {margin: 0; padding: 12px 0; border-bottom: 1px solid var(--color-rule);}
+.stHtml .kb-defs dt {padding-right: 24px; font-weight: 600; color: var(--color-ink);}
+.kb-defs dd {color: var(--color-text);}
+
+/* ---- Last line of a page ---- */
+.kb-note {
+    margin: 40px 0 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-rule);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--color-muted);
+}
+
+/* ---- Accessibility: the keyboard focus is always seen ----
+   Streamlit marks links and the search field with nothing at all, so every
+   control gets the same dark line. */
+.stApp a:focus-visible,
+.stApp button:focus-visible,
+.stApp summary:focus-visible,
+.stApp [role="tab"]:focus-visible,
+.stApp [data-testid="stRadio"] label:has(input:focus-visible),
+.stApp [data-testid="stSelectbox"] div:has(> input:focus-visible),
+.stApp [data-testid="stMultiSelect"] div:has(> input:focus-visible) {
+    outline: 2px solid var(--color-ink) !important;
+    outline-offset: 2px;
+}
+/* The tab row cuts what stands outside it. */
+.stApp [role="tab"]:focus-visible {outline-offset: -2px;}
 
 /* ---- Accessibility: reduced motion ---- */
 @media (prefers-reduced-motion: reduce) {
@@ -912,122 +386,35 @@ a[data-testid="stLinkButton"] {
     }
 }
 
-/* ================================================================
-   RESPONSIVE BREAKPOINTS
-   ================================================================ */
-
-/* ---- Tablet (≤ 1024px) ---- */
-@media (max-width: 1024px) {
-    .main .block-container {
-        padding: 24px 24px !important;
+/* ---- Tablet: columns stack, figures stand two and two ---- */
+@media (max-width: 960px) {
+    [class*="st-key-sec_"] div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"]) {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 24px;
     }
-    .shai-kpi .shai-kpi-value {
-        font-size: 26px !important;
+    [class*="st-key-sec_"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+        width: 100%%;
+        flex: 1 1 auto;
+        min-width: 0;
     }
-    .shai-hero {
-        padding: 24px 28px;
-    }
-    .shai-pipeline-step {
-        min-width: 100px;
-        padding: 10px 14px;
-    }
+    .stHtml .kb-figs, .stHtml .kb-steps {grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px;}
+    .kb-help-pop {position: fixed; inset: auto 16px 16px; width: auto;}
 }
 
-/* ---- Mobile (≤ 768px) ---- */
-@media (max-width: 768px) {
-    /* Restore Streamlit native sidebar slide-in overlay */
-    section[data-testid="stSidebar"] {
-        width: 260px !important;
-        min-width: 260px !important;
-        max-width: 260px !important;
-        position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        height: 100vh !important;
-        z-index: 999 !important;
-        transform: translateX(-260px) !important;
-        transition: transform 0.3s ease !important;
-    }
-    section[data-testid="stSidebar"][aria-expanded="true"] {
-        transform: translateX(0) !important;
-    }
-
-    /* Collapsed: slide off-screen — overrides the global [aria-expanded=false] rule */
-    section[data-testid="stSidebar"][aria-expanded="false"] {
-        transform: translateX(-260px) !important;
-        overflow: hidden !important;
-    }
-
-    /* Show sidebar toggle button on mobile */
-    button[data-testid="stSidebarCollapse"],
-    button[data-testid="baseButton-headerNoPadding"],
-    section[data-testid="stSidebar"] button[kind="headerNoPadding"],
-    div[data-testid="collapsedControl"] {
-        display: flex !important;
-    }
-
-    /* Full-width main content */
-    .main .block-container {
-        padding: 16px 14px !important;
-        max-width: 100%% !important;
-    }
-
-    /* Stack all Streamlit columns vertically */
-    div[data-testid="stHorizontalBlock"] {
-        flex-direction: column !important;
-    }
-    div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
-        width: 100%% !important;
-        flex: 0 0 100%% !important;
-        min-width: 100%% !important;
-    }
-
-    /* Compact KPI cards */
-    .shai-kpi .shai-kpi-value {
-        font-size: 22px !important;
-    }
-    .shai-kpi {
-        padding: 12px 14px;
-    }
-
-    /* Year badge: stop floating, go below subtitle */
-    .shai-page-title .shai-year {
-        float: none !important;
-        display: block !important;
-        margin-top: 4px !important;
-    }
-
-    /* Tighter hero */
-    .shai-hero {
-        padding: 18px 16px;
-    }
-
-    /* Stat strip: wrap 2×2 */
-    .shai-stat-strip {
-        flex-wrap: wrap !important;
-    }
-    .shai-stat-cell {
-        flex: 1 1 48%% !important;
-        min-width: 0 !important;
-    }
-
-    /* Pipeline: compact and wrap */
-    .shai-pipeline-step {
-        min-width: 80px !important;
-        padding: 8px 10px !important;
-    }
-
-    /* Dim overlay behind open sidebar */
-    section[data-testid="stSidebar"][aria-expanded="true"]::after {
-        content: '';
-        position: fixed;
-        top: 0;
-        left: 260px;
-        right: 0;
-        bottom: 0;
-        background: rgba(0, 0, 0, 0.4);
-        z-index: -1;
-    }
+/* ---- Phone: the flow runs downwards, tables get tighter ---- */
+@media (max-width: 640px) {
+    .kb-flow {grid-template-columns: minmax(0, 1fr);}
+    .kb-flow-arrow {width: 40px; height: 40px; justify-self: center; transform: rotate(90deg);}
+    .kb-flow-arrow::before {top: 19px;}
+    .kb-flow-arrow::after {top: 15px;}
+    .kb-table {font-size: 15px;}
+    .kb-table thead th {font-size: 14px;}
+    .kb-table th, .kb-table td {padding-right: 8px;}
+    .stHtml .kb-steps {grid-template-columns: minmax(0, 1fr);}
+    .stHtml .kb-defs {grid-template-columns: minmax(0, 1fr);}
+    .stHtml .kb-defs dt {padding: 12px 0 0; border: 0;}
+    .stHtml .kb-defs dd {padding-top: 0;}
 }
 """ % COLORS
 

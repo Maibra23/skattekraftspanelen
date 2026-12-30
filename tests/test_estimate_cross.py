@@ -30,6 +30,7 @@ import pandas as pd
 import pytest
 
 from src.model import estimate_cross as ec
+from src.model.position import compute_relative_position
 
 _IDENTIFIED = ["edu_share", "unemployment_rate"]
 _UNIDENTIFIED = ["dependency_ratio", "population_growth_pct"]
@@ -38,7 +39,7 @@ _EXPECTED_SIGN = {"edu_share": 1.0, "unemployment_rate": -1.0}
 
 @pytest.fixture(scope="module")
 def panel() -> pd.DataFrame:
-    return pd.read_parquet(ec._PANEL_PATH)
+    return compute_relative_position(pd.read_parquet(ec._PANEL_PATH))
 
 
 @pytest.fixture(scope="module")
@@ -62,7 +63,7 @@ def _synthetic() -> pd.DataFrame:
         {
             "kommun_kod": [f"{i:04d}" for i in range(n)],
             "year": 2024,
-            "tax_base_index_riket": 100.0 + 2.0 * edu,
+            ec.Y_VAR: 100.0 + 2.0 * edu,
             "edu_share": edu,
             "unemployment_rate": rng.uniform(3.0, 9.0, n),
             "dependency_ratio": rng.uniform(0.5, 0.9, n),
@@ -75,7 +76,8 @@ class TestSpecification:
     """The design must stay cross-sectional. This is the module's whole point."""
 
     def test_target_is_relative_position_not_growth(self):
-        assert ec.Y_VAR == "tax_base_index_riket"
+        """The headline index, so the model explains the number users see."""
+        assert ec.Y_VAR == "relative_position"
 
     def test_pooled_spec_has_year_effects_but_no_entity_effects(self, panel):
         results = ec.fit_pooled(panel)

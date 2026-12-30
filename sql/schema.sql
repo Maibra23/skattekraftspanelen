@@ -4,7 +4,7 @@
 -- Parquetfilerna i data/processed och artifacts är den enda källan till sanning.
 -- Databasen är en kopia som kan byggas om, därför ignoreras den av git.
 
--- Panelen: en rad per kommun och år, 2010 till 2026.
+-- Panelen: en rad per kommun och år, 2010 till 2027.
 CREATE OR REPLACE TABLE panel AS
 SELECT * FROM read_parquet('data/processed/panel.parquet');
 
