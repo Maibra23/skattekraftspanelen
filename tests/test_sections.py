@@ -5,6 +5,7 @@ artifacts when the page runs. The others are fixed text, so these tests fail
 when new figures make one of them untrue.
 """
 
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -44,6 +45,26 @@ def test_map_and_histogram_headings_follow_the_data(riks_text, position):
     ) in riks_text
     below = int((position["relative_position"] < 100).sum())
     assert SWEDISH_LABELS["hist_heading_position"].format(n=below, total=290) in riks_text
+
+
+def _marked(page: str, tag: str) -> list[str]:
+    """What stands first in every element the page marks in yellow."""
+    return re.findall(rf'<{tag} class="main"><(?:span|th scope="row")>(.*?)</', page)
+
+
+def test_one_figure_in_a_row_is_marked(riks_text, metod_text):
+    assert _marked(riks_text, "li") == [
+        SWEDISH_LABELS["kpi_index_spread"], SWEDISH_LABELS["backtest_spearman"]
+    ]
+    assert _marked(metod_text, "li") == [SWEDISH_LABELS["landing_stat_identified"]]
+
+
+def test_the_table_marks_the_variables_with_a_certain_effect(metod_text):
+    """Yellow and the word Ja have to agree."""
+    rows = re.findall(r'<tr class="(\w*)"><th scope="row">.*?</th>(.*?)</tr>', metod_text)
+    yes = f'<td>{SWEDISH_LABELS["identified_yes"]}</td>'
+    assert [bool(mark) for mark, _ in rows] == [cells.endswith(yes) for _, cells in rows]
+    assert sum(bool(mark) for mark, _ in rows) == 2
 
 
 def test_our_index_is_higher_than_scbs_for_every_kommun(riks_text, position):

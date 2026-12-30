@@ -19,7 +19,6 @@ TOKENS = {
     "board": "#FBE070",
     "board_ink": "#1C1708",
     "teal": "#0F766E",
-    "teal_soft": "#CFF3EE",
     "rest": "#55585D",
 }
 
@@ -79,8 +78,8 @@ _CSS = """
 .kb-range{position:relative;height:96px;margin-top:16px;font-size:14px;color:%(ink)s}
 .kb-range u{position:absolute;left:0;right:0;top:66px;height:1px;background:%(rule)s}
 .kb-range s{position:absolute;left:50%%;top:20px;height:54px;width:1px;background:%(ink)s}
-.kb-range i{position:absolute;top:34px;height:24px;background:%(teal_soft)s;border:1px solid %(teal)s;box-sizing:border-box}
-.kb-range b{position:absolute;top:38px;width:16px;height:16px;margin-left:-8px;border-radius:50%%;background:%(teal)s}
+.kb-range i{position:absolute;top:34px;height:24px;background:%(board)s;border:1px solid %(board_ink)s;box-sizing:border-box}
+.kb-range b{position:absolute;top:38px;width:16px;height:16px;margin-left:-8px;border-radius:50%%;background:%(board_ink)s}
 .kb-range span{position:absolute;white-space:nowrap}
 .kb-county{margin-top:24px;display:grid;gap:2px;font-size:15px;color:%(ink)s}
 .kb-county div{display:grid;grid-template-columns:minmax(96px,150px) 1fr 52px;align-items:center;gap:12px;min-height:26px}
@@ -88,9 +87,12 @@ _CSS = """
 .kb-county p u{position:absolute;left:0;top:8px;height:1px;background:%(rule)s}
 .kb-county p i{position:absolute;top:3px;width:10px;height:10px;margin-left:-5px;border-radius:50%%;background:%(ink)s}
 .kb-county p s{position:absolute;top:-6px;bottom:-6px;width:1px;background:%(muted)s}
-.kb-county .on{font-weight:700}
-.kb-county .on p u{height:3px;top:7px;background:%(teal)s}
-.kb-county .on p i{width:16px;height:16px;top:0;margin-left:-8px;background:%(teal)s}
+/* Yellow marks the chosen kommun and the main result, as the board does. */
+.kb-county .on,.kb-why .main,.stHtml .kb-list li.main{margin-inline:-8px;padding-inline:8px;background:%(board)s;color:%(board_ink)s;font-weight:700}
+.kb-why .main{padding-block:4px}
+.kb-county .on{min-height:34px}
+.kb-county .on p u{height:3px;top:7px;background:%(board_ink)s}
+.kb-county .on p i{width:16px;height:16px;top:0;margin-left:-8px;background:%(board_ink)s}
 .kb-county div>span:last-child{text-align:right}
 .st-key-kb_peers button{justify-content:flex-start;align-items:flex-start;padding:8px 0 0;min-height:44px}
 .st-key-kb_peers button>div{justify-content:flex-start}
@@ -157,7 +159,7 @@ def why_html(rows: list[tuple[str, float, str, bool]], total_label: str = "", to
         )
     if total_label:
         out.append(
-            f'<div class="t"><span>{escape(total_label)}</span><span class="kb-num">{escape(total)}</span></div>'
+            f'<div class="t main"><span>{escape(total_label)}</span><span class="kb-num">{escape(total)}</span></div>'
         )
     return f'<div class="kb-why">{"".join(out)}</div>'
 
@@ -197,8 +199,9 @@ def county_html(rows: list[tuple[str, float, str, bool]], floor: float = 70.0) -
     ) + "</div>"
 
 
-def facts_html(rows: list[tuple[str, str]]) -> str:
-    """A plain list of label and value."""
+def facts_html(rows: list[tuple[str, str]], main: str = "") -> str:
+    """A plain list of label and value. ``main`` is the label of the row to mark."""
     return '<ul class="kb-list">' + "".join(
-        f'<li><span>{escape(k)}</span><span class="kb-num">{escape(v)}</span></li>' for k, v in rows
+        f'<li class="{"main" if main and k == main else ""}"><span>{escape(k)}</span><span class="kb-num">{escape(v)}</span></li>'
+        for k, v in rows
     ) + "</ul>"

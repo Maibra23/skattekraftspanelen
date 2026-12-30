@@ -167,7 +167,8 @@ st.html(
                 f"{format_index_points(_biggest_rise['drift_10y'])}, {_biggest_rise['kommun_name']}",
             ),
             (SWEDISH_LABELS["kpi_cross_r2"], format_pct(cross_r2 * 100, decimals=0)),
-        ]
+        ],
+        main=SWEDISH_LABELS["kpi_index_spread"],
     )
 )
 
@@ -378,13 +379,16 @@ with col_hist:
             line_dash="solid",
             line_width=1.5,
             line_color=COLORS["accent"],
-            annotation_text=SWEDISH_LABELS["hist_median"].format(
-                value=_bin_num(_median)
-            ),
+            annotation_text="<b>"
+            + SWEDISH_LABELS["hist_median"].format(value=_bin_num(_median))
+            + "</b>",
             # Above the bars, where nothing can run into it.
-            annotation=dict(y=1, yref="paper", yanchor="bottom", xanchor="center"),
+            annotation=dict(
+                y=1, yref="paper", yanchor="bottom", xanchor="center",
+                bgcolor=COLORS["board"], borderpad=3,
+            ),
             annotation_font_size=14,
-            annotation_font_color=COLORS["text_secondary"],
+            annotation_font_color=COLORS["board_ink"],
         )
 
     hist_layout = get_chart_layout(
@@ -529,7 +533,8 @@ if not forecast_df.empty:
                     (SWEDISH_LABELS["backtest_rmse"], _num(_f["backtest_rmse"], 1)),
                     (SWEDISH_LABELS["backtest_naive"], _num(_f["backtest_naive_rmse"], 1)),
                     (SWEDISH_LABELS["backtest_persistence"], _num(_f["backtest_persistence_rmse"], 1)),
-                ]
+                ],
+                main=SWEDISH_LABELS["backtest_spearman"],
             )
         )
         _explain_figures(

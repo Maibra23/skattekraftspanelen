@@ -133,7 +133,8 @@ st.html(
             (SWEDISH_LABELS["landing_stat_panel"], str(_N_YEARS)),
             (SWEDISH_LABELS["landing_stat_vars"], str(_N_VARS)),
             (SWEDISH_LABELS["landing_stat_identified"], str(_N_IDENTIFIED)),
-        ]
+        ],
+        main=SWEDISH_LABELS["landing_stat_identified"],
     )
     # The number that matters most is the last: two of the four variables
     # carry the model.
@@ -335,6 +336,7 @@ with st.container(key="sec_vars"):
                     ]
                     for _, row in plot_df.iloc[::-1].iterrows()
                 ],
+                main=_variables(True),
             )
         )
 

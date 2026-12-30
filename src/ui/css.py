@@ -8,6 +8,8 @@ the yellow board and the first page are in src/ui/answer.py.
 
 import streamlit as st
 
+from src.ui.answer import TOKENS
+
 # ---------------------------------------------------------------------------
 # Colour tokens
 # ---------------------------------------------------------------------------
@@ -23,6 +25,8 @@ COLORS = {
     "text_tertiary": "#5C5F64",
     "border": "#DEDED9",
     "grid": "#DEDED9",
+    "board": TOKENS["board"],  # Yellow, only ever a ground behind dark text
+    "board_ink": TOKENS["board_ink"],
 }
 
 # Diverging scale, orange (low/negative) through neutral to blue (high/positive).
@@ -96,6 +100,8 @@ GLOBAL_CSS = """
     --color-well: %(bg)s;
     --color-paper: %(card_bg)s;
     --color-rule: %(border)s;
+    --color-board: %(board)s;
+    --color-board-ink: %(board_ink)s;
 }
 
 /* ---- Hide Streamlit chrome ---- */
@@ -211,7 +217,7 @@ div[data-testid="stToolbar"] {display: none;}
     justify-content: space-between;
     gap: 8px;
     margin: 0;
-    padding: 12px 0 0;
+    padding: 12px 0;
     border-top: 2px solid var(--color-ink);
     font-size: 15px;
     line-height: 1.35;
@@ -224,6 +230,14 @@ div[data-testid="stToolbar"] {display: none;}
     line-height: 1.1;
     letter-spacing: -.03em;
     color: var(--color-ink);
+}
+
+/* The figure that answers, on the yellow of the board. */
+.stHtml .kb-figs li.main {
+    padding-inline: 12px;
+    background: var(--color-board);
+    font-weight: 600;
+    color: var(--color-board-ink);
 }
 
 /* ---- A small table that wraps instead of hiding its last column ---- */
@@ -253,6 +267,9 @@ div[data-testid="stToolbar"] {display: none;}
 
 .kb-table tbody th {font-weight: 600; color: var(--color-ink);}
 .kb-table th:last-child, .kb-table td:last-child {padding-right: 0;}
+.kb-table tr.main > * {background: var(--color-board); color: var(--color-board-ink); font-weight: 600;}
+.kb-table tr.main > :first-child {box-shadow: -8px 0 0 var(--color-board);}
+.kb-table tr.main > :last-child {box-shadow: 8px 0 0 var(--color-board);}
 
 /* ---- The model as a flow: what goes in, the model, what comes out ---- */
 .kb-flow {
@@ -277,6 +294,7 @@ div[data-testid="stToolbar"] {display: none;}
     line-height: 1.3;
 }
 
+.stHtml .kb-flow li.sure {background: var(--color-board); color: var(--color-board-ink);}
 .stHtml .kb-flow li.unsure {border: 1px dashed var(--color-muted); font-weight: 400; color: var(--color-text);}
 .stHtml .kb-flow li.out {border: 1px solid var(--color-muted); background: var(--color-well);}
 
