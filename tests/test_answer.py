@@ -8,6 +8,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from src.ui import answer
+from src.ui.css import COMPARE_LINES
 
 _ROOT = Path(__file__).resolve().parents[1]
 
@@ -90,6 +91,14 @@ def _contrast(a: str, b: str) -> float:
 )
 def test_colours_can_be_read(text, ground, need):
     assert _contrast(answer.TOKENS[text], answer.TOKENS[ground]) >= need
+
+
+def test_comparison_lines_can_be_told_apart():
+    colours, styles = zip(*COMPARE_LINES)
+    assert all(_contrast(colour, answer.TOKENS["paper"]) >= 4.5 for colour in colours)
+    # The chosen kommun is teal, and the average is a grey dashed line.
+    assert len({*colours, answer.TOKENS["teal"], answer.TOKENS["muted"]}) == len(colours) + 2
+    assert len({*styles, "dash"}) == len(styles) + 1
 
 
 def test_yellow_marks_the_chosen_kommun_and_the_main_result():

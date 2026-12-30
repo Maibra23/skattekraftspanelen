@@ -1,6 +1,6 @@
 """Colour tokens, the shared style sheet, and inject_css() for every page.
 
-Defines the COLORS dict, the DIVERGING_SCALE, POSITION_SCALE and CHART_PALETTE
+Defines the COLORS dict, the DIVERGING_SCALE, POSITION_SCALE and COMPARE_LINES
 lists, and GLOBAL_CSS with the rules all pages share. Epilogue and IBM Plex
 Mono are served by the app itself, see .streamlit/config.toml. The rules for
 the yellow board and the first page are in src/ui/answer.py.
@@ -76,15 +76,15 @@ POSITION_SCALE = [
     "#2E7D5B",
 ]
 
-CHART_PALETTE = [
-    "#4A6FA5",
-    "#2E7D5B",
-    "#C4A35A",
-    "#B94A48",
-    "#7B68A8",
-    "#D4785A",
-    "#3D8B6E",
-    "#5A7FBD",
+# Colour and line style for each kommun the reader adds to the kronor chart.
+# At least 4.5:1 on the page, and apart from each other and from the teal of the
+# chosen kommun under red-green colour deficiency.  The style repeats what the
+# colour says.  "dash" is left out because it marks the average.
+COMPARE_LINES = [
+    ("#17181A", "solid"),
+    ("#8A5A00", "dot"),
+    ("#7B5EA7", "dashdot"),
+    ("#12496F", "12px,3px"),
 ]
 
 # ---------------------------------------------------------------------------
