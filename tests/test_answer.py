@@ -1,5 +1,6 @@
 """Kommunbladet: the first page answers for the kommun that was asked for."""
 
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -85,10 +86,16 @@ def _contrast(a: str, b: str) -> float:
 @pytest.mark.parametrize(
     "text, ground, need",
     [("ink", "paper", 4.5), ("ink_2", "paper", 4.5), ("muted", "paper", 4.5), ("board_ink", "board", 4.5),
-     ("teal", "paper", 4.5), ("paper", "ink", 4.5), ("teal", "teal_soft", 3.0), ("rest", "well", 3.0)],
+     ("teal", "paper", 4.5), ("paper", "ink", 4.5), ("board_ink", "paper", 3.0), ("rest", "well", 3.0)],
 )
 def test_colours_can_be_read(text, ground, need):
     assert _contrast(answer.TOKENS[text], answer.TOKENS[ground]) >= need
+
+
+def test_yellow_marks_the_chosen_kommun_and_the_main_result():
+    page = _text(_run("0162"))
+    marked = re.findall(r'<(?:div|li) class="(?:t main|main|on)"><span>(.*?)</span>', page)
+    assert sorted(marked) == ["Danderyd", "Summa", "Vårt index 2027"]
 
 
 def test_html_builders_escape_names():

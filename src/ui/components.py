@@ -63,23 +63,29 @@ def section_header(title: str, *paragraphs: str, help_terms: tuple[str, ...] = (
     )
 
 
-def figures_html(figures: list[tuple[str, str]]) -> str:
-    """A row of figures. Each is (label, value)."""
+def figures_html(figures: list[tuple[str, str]], main: str) -> str:
+    """A row of figures. Each is (label, value).
+
+    ``main`` is the label of the one that answers, which gets the yellow of the
+    board. Only one per row, or the yellow stops meaning anything.
+    """
     items = "".join(
-        f"<li><span>{escape(label)}</span><b>{escape(value)}</b></li>" for label, value in figures
+        f'<li class="{"main" if label == main else ""}"><span>{escape(label)}</span><b>{escape(value)}</b></li>'
+        for label, value in figures
     )
     return f'<ul class="kb-figs">{items}</ul>'
 
 
-def table_html(headers: list[str], rows: list[list[str]]) -> str:
+def table_html(headers: list[str], rows: list[list[str]], main: list[str] | None = None) -> str:
     """A small table whose text wraps, so a phone shows every column.
 
     ``st.dataframe`` scrolls sideways and hides its last column on a phone,
-    which here holds the answer. The first cell of a row names the row.
+    which here holds the answer. The first cell of a row names the row, and
+    ``main`` lists the names of the rows to mark in yellow.
     """
     head = "".join(f'<th scope="col">{escape(h)}</th>' for h in headers)
     body = "".join(
-        f'<tr><th scope="row">{escape(first)}</th>'
+        f'<tr class="{"main" if first in (main or []) else ""}"><th scope="row">{escape(first)}</th>'
         + "".join(f"<td>{escape(cell)}</td>" for cell in rest)
         + "</tr>"
         for first, *rest in rows

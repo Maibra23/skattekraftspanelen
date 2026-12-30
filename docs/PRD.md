@@ -164,8 +164,11 @@ The page is an answer, not a dashboard of cards. The rules:
 
 * **One yellow board** at the top of every page holds the answer. The dark foot
   of the first page is the only other large field of colour.
-* **Ink on paper** for the rest. Teal marks the chosen kommun or a measured
-  effect. Grey marks what the model cannot tell apart.
+* **Yellow means the answer.** Below the board it marks only the chosen kommun
+  and the main result: one figure per row, one row per list, and the variables
+  with a certain effect. It is always a ground behind dark, bold text.
+* **Ink on paper** for the rest. Teal draws a measured value or effect. Grey
+  marks what the model cannot tell apart.
 * **Colour never carries meaning alone.** A label, a sign or a line style says
   the same thing. Text contrast is at least 4.5:1.
 * **Headings are findings**, written as a short sentence.

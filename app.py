@@ -226,16 +226,16 @@ with st.container(key="kb_body"):
             low, high = min(*places, 100), max(*places, 100)
             pad = max(1.0, (high - low) * 0.15)
             low, high = low - pad, high + pad
-            close = abs(index - 100) < 0.07 * (high - low)
-            mean_shift = 0 if not close else (-20 if index >= 100 else 20)
-            for x, y, label, colour, shift in (
-                (years[0], max(places[:2]), f"<b>{format_index_fine(places[0])}</b>", _T["ink"], (0, 18)),
-                (years[-1], index, f"<b>{format_index_fine(index)}</b>", _T["ink"], (12, 0)),
-                (years[-1], 100, L["answer_trend_mean"], _T["muted"], (12, mean_shift)),
+            close = abs(index - 100) < 0.09 * (high - low)
+            mean_shift = 0 if not close else (-24 if index >= 100 else 24)
+            for x, y, label, colour, shift, ground in (
+                (years[0], max(places[:2]), f"<b>{format_index_fine(places[0])}</b>", _T["ink"], (0, 18), None),
+                (years[-1], index, f"<b>{format_index_fine(index)}</b>", _T["board_ink"], (12, 0), _T["board"]),
+                (years[-1], 100, L["answer_trend_mean"], _T["muted"], (12, mean_shift), None),
             ):
                 fig.add_annotation(
                     x=x, y=y, text=label, showarrow=False, xanchor="left", xshift=shift[0], yshift=shift[1],
-                    font={**_AXIS_FONT, "color": colour},
+                    font={**_AXIS_FONT, "color": colour}, bgcolor=ground, borderpad=3 if ground else 0,
                 )
             fig.update_layout(**_layout(margin={"l": 16, "r": 80, "t": 8, "b": 32}))
             fig.update_xaxes(range=[years[0], years[-1]], tickangle=0, tickvals=[*range(years[0], years[-1] - 2, 5), years[-1]])
@@ -432,7 +432,8 @@ with st.container(key="kb_body"):
                     (L["fact_dependency"].format(year=_MODEL_YEAR), f"{model_row['dependency_ratio']:.2f}".replace(".", ",")),
                     (L["fact_index"].format(year=_YEAR), format_index_fine(index)),
                     (L["fact_index_scb"].format(year=_YEAR), f"{row['tax_base_index_riket']:.0f}"),
-                ]
+                ],
+                main=L["fact_index"].format(year=_YEAR),
             )
         )
         _terms("arbetsloshet", "utbildning", "forsorjningskvot", "tva_genomsnitt")
