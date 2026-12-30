@@ -2,9 +2,9 @@
 
 ## Skattekraft i svenska kommuner: läge, förflyttning och vad som förklarar dem
 
-Det här projektet mäter var Sveriges 290 kommuner står i skattekraft mot riksgenomsnittet, åt vilket håll de rör sig, och vilka strukturella faktorer som förklarar skillnaderna. Det är i första hand **beskrivande**: modellen förklarar skillnader mellan kommuner, den förutsäger dem inte.
+Det här projektet mäter var Sveriges 290 kommuner står i skattekraft mot den genomsnittliga kommunen, åt vilket håll de rör sig, och vilka strukturella faktorer som förklarar skillnaderna. Det är i första hand **beskrivande**: modellen förklarar skillnader mellan kommuner, den förutsäger dem inte.
 
-**Innehåll:** [Frågor projektet svarar på](#frågor-projektet-svarar-på) · [Så läser du siffrorna](#så-läser-du-siffrorna) · [Snabbstart](#snabbstart) · [Modell](#modell) · [Datakällor](#datakällor) · [Två index](#två-index-som-inte-får-blandas) · [Regenerera datan](#regenerera-datan) · [SQL](#sql-och-kommundatabasen) · [Vad testerna garanterar](#vad-testerna-garanterar) · [Begränsningar](#begränsningar) · [Felsökning](#felsökning)
+**Innehåll:** [Frågor projektet svarar på](#frågor-projektet-svarar-på) · [Så läser du siffrorna](#så-läser-du-siffrorna) · [Så ser det ut](#så-ser-det-ut) · [Snabbstart](#snabbstart) · [Modell](#modell) · [Datakällor](#datakällor) · [Två index](#två-index-som-inte-får-blandas) · [Regenerera datan](#regenerera-datan) · [SQL](#sql-och-kommundatabasen) · [Vad testerna garanterar](#vad-testerna-garanterar) · [Begränsningar](#begränsningar) · [Felsökning](#felsökning)
 
 **Varför?** Skattekraften varierar enormt: 2027 hade Danderyd 542 000 kr per invånare medan Högsby, den lägsta kommunen, hade 207 000 kr, alltså index 211 respektive 81.
 
@@ -16,13 +16,14 @@ Varje fråga med vägen till svaret i dashboarden.
 
 | Fråga | Var svaret finns |
 | --- | --- |
-| **Var ligger min kommun jämfört med riket?** | Kommunjämförelse → indexvärdet överst. 100 är genomsnittet av de 290 kommunerna. |
-| **Har vi närmat oss eller halkat efter de senaste tio åren?** | Kommunjämförelse → Förflyttning 10 år. Ett minustal betyder att kommunen vuxit långsammare än riket, inte att skattekraften minskat. |
-| **Varför ligger vi där vi ligger?** | Kommunjämförelse → *Vad förklarar kommunens läge?* Avståndet till riksgenomsnittet delas upp på utbildningsnivå och arbetslöshet, med den oförklarade delen öppet redovisad. |
-| **Vilka kommuner liknar oss, och skiljer vi oss från dem?** | Kommunjämförelse → Jämförbara kommuner. Fem kommuner på samma indexnivå, valda enbart på läge. Ligger de på samma nivå av andra skäl är det en bra öppning för en jämförelse. |
+| **Var ligger min kommun jämfört med de andra?** | Din kommun (förstasidan) → rubriken och indexet överst. 100 är genomsnittet av de 290 kommunerna. |
+| **Har vi närmat oss eller halkat efter de senaste tio åren?** | Din kommun → förflyttningen på 5 och 10 år, och fliken *Läge*. Ett minustal betyder att kommunen vuxit långsammare än den genomsnittliga kommunen, inte att skattekraften minskat. |
+| **Varför ligger vi där vi ligger?** | Din kommun → avsnittet om vad modellen förklarar. Avståndet till den genomsnittliga kommunen delas upp på utbildningsnivå och arbetslöshet, med den oförklarade delen öppet redovisad. |
+| **Vilka kommuner liknar oss, och skiljer vi oss från dem?** | Din kommun → *Fem kommuner på samma nivå*, valda enbart på läge. Ligger de på samma nivå av andra skäl är det en bra öppning för en jämförelse. |
 | **Vilka kommuner i länet halkar efter?** | Riksöversikt → kartlagret *Förflyttning 5 år*, plus tabellen som går att sortera och ladda ned som CSV. |
-| **Vad driver skillnaderna mellan kommuner i stort?** | Startsidan → *Variabler & koefficienter*. Av fyra strukturvariabler går bara två att särskilja: utbildningsnivå och öppen arbetslöshet. |
-| **Hur säker är prognosen för min kommun?** | Riksöversikt → prognospanelen, som alltid visar sitt eget efterhandstest bredvid siffran. |
+| **Vad driver skillnaderna mellan kommuner i stort?** | Så räknas det → *Två av fyra variabler har en säker effekt*. Av fyra strukturvariabler går bara två att särskilja: utbildningsnivå och öppen arbetslöshet. |
+| **Hur säker är prognosen för min kommun?** | Din kommun → *Riktningen till 2029*, som visar hela spannet. Efterhandstestet finns på Riksöversikt. |
+| **Vad betyder en äldre befolkning för skattekraften?** | Din kommun → avsnittet om befolkningen till 2040, och Så räknas det → *Åldern i sig säger lite om skattekraften*. |
 
 **Frågor projektet medvetet inte svarar på:** vilka kommuner som riskerar en ekonomisk kris, vad som händer med skattekraften nästa år, eller vad som skulle hända om en kommun ändrade något. Se [Begränsningar](#begränsningar).
 
@@ -30,13 +31,25 @@ Varje fråga med vägen till svaret i dashboarden.
 
 ## Så läser du siffrorna
 
-Fem begrepp räcker för att läsa hela dashboarden. Den fullständiga ordlistan finns i appen.
+Fem begrepp räcker för att läsa hela dashboarden. Ordlistan finns under *Begrepp* på förstasidan.
 
 * **Index.** Kommunens skattekraft i procent av genomsnittet. **100 = genomsnittet.** Index 80 betyder 80 procent av genomsnittlig skattekraft, index 211 drygt dubbelt.
 * **Indexenheter.** Enheten för skillnaden mellan två indextal. Från 80 till 84 är fyra indexenheter. Det är inte procent.
-* **Förflyttning.** Hur mycket indexet ändrats under en period. **Ett minustal betyder inte att skattekraften minskat** — mellan 2022 och 2027 ökade skattekraften i kronor i samtliga 290 kommuner, men 167 av dem sjönk ändå i index, eftersom de övriga växte snabbare.
+* **Förflyttning.** Hur mycket indexet ändrats under en period. **Ett minustal betyder inte att skattekraften minskat**: mellan 2022 och 2027 ökade skattekraften i kronor i samtliga 290 kommuner, men 167 av dem sjönk ändå i index, eftersom de övriga växte snabbare.
 * **Konfidensintervall.** Spannet det sanna värdet rimligen ligger inom. **Omsluter intervallet noll går effekten inte att skilja från slumpen**, och variabeln redovisas som kontroll i stället för som drivkraft.
-* **Inflation.** Index och förflyttning är **opåverkade av inflation**: kommunen och genomsnittet räknas alltid om i samma års kronor, så prisökningar tar ut sig själva. Detsamma gäller panelmodellen, vars årseffekter absorberar allt som är gemensamt för riket ett givet år. Det enda stället där nominella kronor visas är den historiska trenden på kommunsidan, och där är en del av lutningen prisökningar: riksgenomsnittet steg från 162 909 kr till 257 176 kr mellan 2010 och 2027, alltså 58 procent.
+* **Inflation.** Index och förflyttning är **opåverkade av inflation**: kommunen och genomsnittet räknas alltid om i samma års kronor, så prisökningar tar ut sig själva. Detsamma gäller panelmodellen, vars årseffekter absorberar allt som är gemensamt för riket ett givet år. Det enda stället där nominella kronor visas som en utveckling är fliken *Kronor* på förstasidan, och där är en del av lutningen prisökningar: genomsnittet av kommunerna steg från 162 909 kr till 257 176 kr mellan 2010 och 2027, alltså 58 procent.
+
+---
+
+## Så ser det ut
+
+Tre sidor. **Din kommun** är förstasidan och svarar på frågorna om en kommun. **Riksöversikt** visar alla 290. **Så räknas det** förklarar måttet, modellerna och källorna.
+
+![Din kommun med Östersund vald](docs/screens/din-kommun.png)
+
+| Din kommun på mobil | Riksöversikt | Så räknas det |
+| --- | --- | --- |
+| ![Din kommun på mobil](docs/screens/din-kommun-mobil.png) | ![Riksöversikt](docs/screens/riksoversikt.png) | ![Så räknas det](docs/screens/sa-raknas-det.png) |
 
 ---
 
@@ -73,11 +86,11 @@ Sista ledet är poängen: appen är helt frikopplad från SCB vid körning.
 
 | Vill du... | Titta i |
 | --- | --- |
-| köra dashboarden | `app.py`, `pages/` |
+| köra dashboarden | `app.py` (Din kommun), `pages/01_Riksoversikt.py`, `pages/03_Metod.py` (Så räknas det). `pages/02_Kommunjamforelse.py` skickar bara gamla länkar vidare till förstasidan |
 | regenerera allt | `pipeline.py` |
 | ändra ekonometrin | `src/model/` |
 | lägga till en datakälla | `src/fetch/` + `src/clean/build_panel.py` |
-| ändra utseendet | `src/ui/css.py`, `src/ui/chart_theme.py` |
+| ändra utseendet | `src/ui/css.py` och `src/ui/chart_theme.py`; förstasidans delar i `src/ui/answer.py`, sidhuvudet i `src/ui/topbar.py` |
 | förstå vilka år som gäller | `src/provenance.py` |
 | ändra text som visas | `src/ui/labels.py` (all svensk text bor här) |
 | läsa resultaten utan Python | `artifacts/*.parquet` |
@@ -121,7 +134,7 @@ Den här modellen **kan inte rangordna kommuner**: 98 % av variationen i relativ
 
 ### 3. Prognos
 
-Femårig förflyttning i relativ position, inte ettårig tillväxt — den senare går inte att återskapa ur datan. Prognosen testas mot varje tillgängligt startår innan den publiceras och skrivs inte alls om den inte klarar sin egen gräns.
+Femårig förflyttning i relativ position, inte ettårig tillväxt. Den senare går inte att återskapa ur datan. Prognosen testas mot varje tillgängligt startår innan den publiceras och skrivs inte alls om den inte klarar sin egen gräns.
 
 | Mått | Värde |
 | --- | --- |
@@ -138,7 +151,7 @@ Urholkar en äldre befolkning skattekraften? Kommuner med många äldre ligger l
 
 Se [docs/METHODOLOGY.md](docs/METHODOLOGY.md) för fullständig metodbeskrivning, robusthetsanalyser och beslutslogg.
 
-> **Om projektets historia och namnet.** En tidigare version hette *Kommunal Skattekraft Stress Monitor* och rangordnade kommuner efter en prognosticerad tillväxt för 2025 som aldrig hade testats mot utfall. När horisonten stängde och den testades blev korrelationen med faktisk tillväxt **+0,02**, och den förlorade mot att gissa riksgenomsnittet. Hela modellagret gjordes om under 2026-09, och namnet byttes när det som gjorde det till en "stress monitor" var borttaget. Se `docs/METHODOLOGY.md` §13.4.
+> **Om projektets historia och namnet.** En tidigare version hette *Kommunal Skattekraft Stress Monitor* och rangordnade kommuner efter en prognosticerad tillväxt för 2025 som aldrig hade testats mot utfall. När horisonten stängde och den testades blev korrelationen med faktisk tillväxt **+0,02**, och den förlorade mot att gissa genomsnittet. Hela modellagret gjordes om under 2026-09, och namnet byttes när det som gjorde det till en "stress monitor" var borttaget. Se `docs/METHODOLOGY.md` §13.4.
 
 ---
 
@@ -154,7 +167,7 @@ Panelen är **ojämn i toppen**: källorna slutar olika år. Position och förfl
 | SCB Statistikdatabasen | AA0003 | Öppen arbetslöshet (STATIV) | 2010–2024 |
 | SCB Statistikdatabasen | BE0401 | Framskrivning av folkmängden per ålder | 2024 och 2040, utanför panelen |
 | SCB Statistikdatabasen | HE0110 | Inkomst per ålder, hela landet | 2024, utanför panelen |
-| okfse/sweden-geojson | . | Kommungränser (GeoJSON) | 2024 |
+| okfse/sweden-geojson | . | Kommungränser (GeoJSON), förenklade till cirka 400 kB | 2024 |
 
 **Datan i repot hämtades 2026-12-29.** `artifacts/data_provenance.json` är källan till vilka år varje variabel täcker; läs den via `src/provenance.py` i stället för att anta `max(panel.year)`. Arbetslöshetsstatistiken är den bindande källan och släpar mest, så det är den som avgör vilket år modellen kan skattas på.
 
@@ -184,7 +197,7 @@ python pipeline.py                  # använder cachade svar där de finns
 python pipeline.py --force-refresh  # hämtar om allt från SCB
 ```
 
-**Vad du kan förvänta dig.** Ett fullt hämtningsvarv gör i storleksordningen 40 anrop till SCB:s öppna API — folkmängd och utbildning hämtas ett år i taget för att hålla sig under SCB:s cellgräns. Svaren cachas i `data/raw/` och återanvänds i **sju dagar**, så en omkörning utan `--force-refresh` hoppar över nätverket helt. Ett fullt varv kräver internet och tar några minuter, mest väntan på SCB.
+**Vad du kan förvänta dig.** Ett fullt hämtningsvarv gör i storleksordningen 40 anrop till SCB:s öppna API. Folkmängd och utbildning hämtas ett år i taget för att hålla sig under SCB:s cellgräns. Svaren cachas i `data/raw/` och återanvänds i **sju dagar**, så en omkörning utan `--force-refresh` hoppar över nätverket helt. Ett fullt varv kräver internet och har tagit mellan 5 och 11 minuter, mest väntan på SCB.
 
 Svarar SCB med 403 eller 429 är det hastighetsbegränsning: vänta och kör om. Cachen behålls, så du börjar inte om från noll. Varje steg loggas till `data/raw/pipeline.log`.
 
@@ -194,7 +207,7 @@ Kartan behöver kommungränser, som redan ligger i repot men kan hämtas om:
 python scripts/download_geojson.py
 ```
 
-**Prognosen har en grind.** Klarar den inte sitt eget efterhandstest skrivs `artifacts/forecast.parquet` inte alls, och dashboarden renderar utan prognospanel. Det är ett avsiktligt utfall, inte ett fel.
+**Prognosen har en grind.** Klarar den inte sitt eget efterhandstest skrivs `artifacts/forecast.parquet` inte alls, och avsnittet *Riktningen till* visas inte på förstasidan. Det är ett avsiktligt utfall, inte ett fel.
 
 ## SQL och Kommundatabasen
 
@@ -240,10 +253,10 @@ Vyn `kommunprofil` har en rad per kommun och år 2014 till 2024 med finansiell r
 pytest
 ```
 
-336 testfunktioner, 430 fall. Två av dem bär mer förtroende än antalet:
+403 testfunktioner, 516 fall. Samma svit körs på GitHub vid varje push och pull request (`.github/workflows/tests.yml`). Två av dem bär mer förtroende än antalet:
 
 * **`tests/test_copy_matches_artifacts.py`** kontrollerar att varje siffra som står i dashboardens text fortfarande är siffran i artefakterna. Skrivs modellen om utan att texten uppdateras faller sviten. Givet projektets historia är det den viktigaste garantin här: texten kan inte glida ifrån modellen.
-* **`tests/test_pages_render.py`** kör alla tre sidorna på riktigt mot de incheckade artefakterna. En sida som annars skulle krascha för en användare faller i stället här.
+* **`tests/test_pages_render.py`** kör alla sidorna på riktigt mot de incheckade artefakterna. En sida som annars skulle krascha för en användare faller i stället här.
 
 ---
 
@@ -254,7 +267,7 @@ Dokumenterade i [docs/METHODOLOGY.md](docs/METHODOLOGY.md) avsnitt 7.
 **Använd inte det här för** budgetprognoser för en enskild kommun, för att rangordna kommuner efter risk för ekonomisk kris, eller för kausala policyslutsatser. Modellen beskriver samband, inte orsaker, och prognosen är avsiktligt trubbig.
 
 * **Två av fyra variabler går inte att särskilja mellan kommuner.** Orsaken är skala, inte kollinearitet: försörjningskvotens spridning mellan kommuner är 0,116
-* **Utbildningsandelen ligger nära en omskrivning.** Den korrelerar +0,81 med skattekraften och är inte en spak att dra i — se METHODOLOGY §7.15
+* **Utbildningsandelen ligger nära en omskrivning.** Den korrelerar +0,81 med skattekraften och är inte en spak att dra i. Se METHODOLOGY §7.15
 * **Dekomponeringen träffar sämst i toppen.** För Danderyd är halva avvikelsen oförklarad; för Filipstad nästan ingen
 * **Prognosen är blygsam.** Spearman +0,31 betyder att ordningen mellan kommuner till stor del förblir oförutsägbar
 * **Ettårig tillväxt går inte att förutsäga** ur den här datan; årsavvikelsernas autokorrelation är ungefär −0,05
@@ -273,7 +286,7 @@ Dokumenterade i [docs/METHODOLOGY.md](docs/METHODOLOGY.md) avsnitt 7.
 | SCB svarar 403 eller 429 | Hastighetsbegränsning. Vänta och kör om; cachen behålls |
 | `linearmodels` bygger inte | Kräver Python 3.11; kontrollera med `python --version` |
 | Port 8501 upptagen | `streamlit run app.py --server.port 8502` |
-| Prognospanelen saknas | Förväntat om prognosen inte klarade sin grind. Se `data/raw/pipeline.log` |
+| Avsnittet *Riktningen till* saknas | Förväntat om prognosen inte klarade sin grind. Se `data/raw/pipeline.log` |
 
 ---
 

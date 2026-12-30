@@ -597,7 +597,7 @@ The same explanations, shorter and in Swedish, stand in the dashboard: at each c
 On an index where the unweighted average of all 290 kommuner is 100. Below 100 means a smaller tax base per inhabitant than the typical kommun. SCB publishes its own index with a population-weighted denominator, which runs about 8 points lower on average and lower for every kommun; both are shown, and a number from one should never be compared with a number from the other (§7.13).
 
 **Which way is my kommun moving?**
-Förflyttning is the change in that index over five or ten years, measured in index points. It is a statement about position *relative to the country*, not about the tax base shrinking: a kommun can grow in kronor every year and still fall on the index if others grow faster. One-year movement is mostly rounding and noise, which is why it is not shown.
+Förflyttning is the change in that index over five or ten years, measured in index points. It is a statement about position *relative to the other kommuner*, not about the tax base shrinking: a kommun can grow in kronor every year and still fall on the index if others grow faster. One-year movement is mostly rounding and noise, which is why it is not shown.
 
 **Why does the ranking barely change between years?**
 Because the underlying fact barely changes. The correlation between one year's ordering and the next is 0.99, and 0.93 over ten years. 98 % of the variation in relative position is *between* kommuner rather than within them over time. That stability is the most reliable thing this project can tell you, and it is why the dashboard leads with position rather than with a forecast.
@@ -846,7 +846,7 @@ unchanged, because `PanelOLS` drops incomplete cases and still fits on
 
 Summing single-year age cells disagreed with SCB's own published total. The
 pipeline now reads the published total directly; the national 2025 figure
-matches SCB exactly at 10 605 520. See 12.7.
+matches SCB exactly at 10 605 520. See 12.8.
 
 ### 13.4 The locked empirical model was deliberately unlocked
 

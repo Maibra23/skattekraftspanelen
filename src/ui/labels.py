@@ -1024,7 +1024,8 @@ GLOSSARY: dict[str, Term] = {
         "Skattekraft",
         "den beskattningsbara förvärvsinkomsten per invånare. Det är "
         "underlaget kommunen tar ut sin kommunalskatt på, och därmed grunden "
-        "för vad den har råd med.",
+        "för vad den har råd med. Talet för ett visst år bygger på "
+        "inkomsterna två år tidigare.",
     ),
     "index": Term(
         "Index och indexenheter",
