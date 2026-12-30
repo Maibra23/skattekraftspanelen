@@ -45,7 +45,7 @@ _CSS = """
 .kb-brand{font-weight:700;font-size:17px;letter-spacing:-.02em;color:%(board_ink)s}
 .st-key-kb_board a,.st-key-kb_board a p{color:%(board_ink)s!important;font-weight:600}
 .st-key-kb_board [data-testid="stSelectbox"] [role="group"]{min-height:52px;border:2px solid %(board_ink)s;border-radius:10px;background:%(paper)s}
-.st-key-kb_board [data-testid="stSelectbox"] input{font-size:18px;font-weight:600;color:%(ink)s}
+.st-key-kb_board [data-testid="stSelectbox"] input{font-size:18px;letter-spacing:-.01em;font-weight:600;color:%(ink)s;text-overflow:ellipsis}
 .st-key-kb_board button p,.st-key-kb_board button svg{color:%(board_ink)s;font-weight:600}
 .kb-h1{font-size:clamp(2.3rem,5.6vw,5.1rem);font-weight:700;line-height:1;letter-spacing:-.05em;color:%(board_ink)s;margin:24px 0 0;max-width:15ch;text-wrap:balance}
 .st-key-kb_board:has(.kb-h1-page){gap:32px}
@@ -104,7 +104,7 @@ _CSS = """
 .stHtml .kb-legend li{display:flex;align-items:center;gap:8px;margin:0;padding:0;font-size:15px}
 .kb-legend i{width:14px;height:14px;border:1px solid %(muted)s;box-sizing:border-box}
 @media(max-width:960px){.st-key-kb_board [data-testid="stHorizontalBlock"]:has(>[data-testid="stColumn"]){flex-direction:column;align-items:stretch;gap:16px}.st-key-kb_board [data-testid="stColumn"]{width:100%%;flex:1 1 auto;min-width:0}.st-key-kb_body>[data-testid="stLayoutWrapper"]>[data-testid="stHorizontalBlock"]{flex-direction:column;gap:56px}.st-key-kb_body>[data-testid="stLayoutWrapper"]>[data-testid="stHorizontalBlock"]>[data-testid="stColumn"]{width:100%%;flex:1 1 auto;min-width:0}}
-@media(max-width:640px){.st-key-kb_top{row-gap:0;column-gap:20px}.st-key-kb_top>div:first-child{flex:1 0 100%%!important}.kb-strip span:nth-of-type(odd){display:none}.kb-peer>span:first-child{overflow-wrap:anywhere}.stApp{--g:16px}.st-key-kb_body{padding-block:40px;gap:40px}.kb-h1{margin-top:8px}.kb-lead{font-size:1.05rem}.stApp .st-key-kb_top>div:has([data-testid="stSelectbox"]){width:100%%!important}.kb-county div{grid-template-columns:104px 1fr 48px;gap:8px}}
+@media(max-width:640px){.st-key-kb_top{row-gap:0;column-gap:20px}.st-key-kb_top>div:first-child{flex:1 0 100%%!important}.kb-strip span:nth-of-type(odd){display:none}.kb-peer>span:first-child{overflow-wrap:anywhere}.stApp{--g:16px}.st-key-kb_body{padding-block:40px;gap:40px}.kb-h1{margin-top:8px}.kb-lead{font-size:1.05rem}.stApp .st-key-kb_top>div:has([data-testid="stSelectbox"]){width:100%%!important}.st-key-kb_board [data-testid="stSelectbox"] input{font-size:16px;letter-spacing:-.045em}.kb-county div{grid-template-columns:104px 1fr 48px;gap:8px}}
 """ % TOKENS
 
 

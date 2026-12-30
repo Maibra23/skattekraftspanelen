@@ -362,6 +362,22 @@ div[data-testid="stToolbar"] {display: none;}
     color: var(--color-muted);
 }
 
+/* ---- Accessibility: the keyboard focus is always seen ----
+   Streamlit marks links and the search field with nothing at all, so every
+   control gets the same dark line. */
+.stApp a:focus-visible,
+.stApp button:focus-visible,
+.stApp summary:focus-visible,
+.stApp [role="tab"]:focus-visible,
+.stApp [data-testid="stRadio"] label:has(input:focus-visible),
+.stApp [data-testid="stSelectbox"] div:has(> input:focus-visible),
+.stApp [data-testid="stMultiSelect"] div:has(> input:focus-visible) {
+    outline: 2px solid var(--color-ink) !important;
+    outline-offset: 2px;
+}
+/* The tab row cuts what stands outside it. */
+.stApp [role="tab"]:focus-visible {outline-offset: -2px;}
+
 /* ---- Accessibility: reduced motion ---- */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
