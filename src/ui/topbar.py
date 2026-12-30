@@ -9,6 +9,7 @@ forecast. See METHODOLOGY section 13.4. All wording comes from labels.py.
 """
 
 import streamlit as st
+from streamlit.delta_generator import DeltaGenerator
 
 from src.ui.css import POSITION_SCALE
 from src.ui.labels import POSITION_BANDS, SWEDISH_LABELS
@@ -45,18 +46,24 @@ _BAND_LEGEND = [
 # ---------------------------------------------------------------------------
 
 
-def _links(page_key: str) -> None:
-    """Brand and page links. The open page is text, the others are links."""
-    with st.container(horizontal=True, vertical_alignment="center", gap="medium", key="kb_top"):
+def _links(page_key: str) -> DeltaGenerator:
+    """Brand and page links. The open page is text, the others are links.
+
+    Returns:
+        The row, so that a page can put its own controls at the end of it.
+    """
+    top = st.container(horizontal=True, vertical_alignment="center", gap="medium", key="kb_top")
+    with top:
         st.html(f'<span class="kb-brand">{SWEDISH_LABELS["brand_title"]}</span>')
         for item in _NAV_ITEMS:
             if item["key"] == page_key:
                 st.html(f'<span class="kb-here" aria-current="page">{item["label"]}</span>')
             else:
                 st.page_link(f'{item["page"]}.py', label=item["label"])
+    return top
 
 
-def render_top(page_key: str, title: str | None = None, lead: str | None = None) -> None:
+def render_top(page_key: str, title: str | None = None, lead: str | None = None) -> DeltaGenerator:
     """The yellow head of a page.
 
     Args:
@@ -64,16 +71,19 @@ def render_top(page_key: str, title: str | None = None, lead: str | None = None)
         title: Page heading. Leave out on the answer page, which writes its own
             sentence inside the same board.
         lead: One or two sentences beside the heading.
+
+    Returns:
+        The row with the links.
     """
     if title is None:
-        _links(page_key)
-        return
+        return _links(page_key)
     with st.container(key="kb_board"):
-        _links(page_key)
+        top = _links(page_key)
         left, right = st.columns([8, 4], vertical_alignment="bottom", gap="large")
         left.html(f'<h1 class="kb-h1 kb-h1-page">{title}</h1>')
         if lead:
             right.html(f'<p class="kb-lead">{lead}</p>')
+    return top
 
 
 def render_band_filter() -> list[str]:

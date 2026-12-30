@@ -38,25 +38,26 @@ SWEDISH_LABELS = {
     "answer_filter": "Avgränsa listan",
     "answer_headline": "{kommun} ligger på plats {rank} av {total}.",
     "answer_lead_same": (
-        "Skattekraften är {kr} per invånare. Det är ungefär som i den "
+        "Skattekraften är {kr} kronor per invånare. Det är ungefär som i den "
         "genomsnittliga kommunen."
     ),
     "answer_lead_over": (
-        "Skattekraften är {kr} per invånare. Det är {pct} procent över "
-        "den genomsnittliga kommunen."
+        "Skattekraften är {kr} kronor per invånare. Det är {pct} över den "
+        "genomsnittliga kommunen."
     ),
     "answer_lead_under": (
-        "Skattekraften är {kr} per invånare. Det är {pct} procent under "
-        "den genomsnittliga kommunen."
+        "Skattekraften är {kr} kronor per invånare. Det är {pct} under den "
+        "genomsnittliga kommunen."
     ),
     "answer_strip_aria": "{kommun} ligger på {value} på en skala från {low} till {high}",
     "answer_trend_same": "Läget är nästan detsamma som för fem år sedan",
     "answer_trend_up": "Kommunen har stärkts sedan {since}",
-    "answer_trend_down": "Kommunen har försvagats sedan {since}",
+    "answer_trend_down": "Kommunen har tappat sedan {since}",
     "answer_trend_text": (
         "Förändringen är {d5} enheter på fem år och {d10} på tio år. Skalan i "
         "diagrammet är inzoomad."
     ),
+    "answer_trend_mean": "100 snitt",
     "answer_tab_index": "Läge",
     "answer_tab_kronor": "Kronor",
     "answer_terms": "Begrepp",
@@ -81,12 +82,21 @@ SWEDISH_LABELS = {
         "Prognosen är {value} enheter från {origin}. Prognosintervallet på "
         "{coverage} procent går från {interval}."
     ),
+    "answer_forecast_both_ways": (
+        "Prognosen är {value} enheter från {origin}. Prognosintervallet på "
+        "{coverage} procent går från {interval}, så den kan gå åt båda håll."
+    ),
     "answer_forecast_flat": "Oförändrat läge",
-    "answer_forecast_falls": "Försvagas",
+    "answer_forecast_falls": "Tappar",
     "answer_forecast_rises": "Stärks",
     "answer_county": "Plats {rank} av {total} i {lan}",
+    "answer_county_top": "Högst i {lan}",
+    "answer_county_last": "Lägst i {lan}",
     "answer_county_only": "Ensam kommun i {lan}",
-    "answer_county_text": "{above} av {total} kommuner i länet når upp till 100.",
+    "answer_county_text": "{above} av länets kommuner når upp till genomsnittet 100.",
+    "answer_county_none": "Ingen av länets kommuner når upp till genomsnittet 100.",
+    "answer_county_all": "Alla länets kommuner når upp till genomsnittet 100.",
+    "answer_county_only_text": "Länet har bara en kommun, så här finns inget att jämföra med.",
     "answer_facts": "Kommunen i siffror",
     "age_title_fewer": "Fler över 80 och färre i arbetsför ålder till {target}",
     "age_title_same": "Fler över 80 men lika många i arbetsför ålder till {target}",
@@ -160,6 +170,11 @@ SWEDISH_LABELS = {
     ),
     "fact_population": "Invånare {year}",
     "fact_kronor": "Skattekraft per invånare {year}",
+    "fact_education": "Eftergymnasialt utbildade {year}",
+    "fact_unemployment": "Öppen arbetslöshet {year}",
+    "fact_dependency": "Försörjningskvot {year}",
+    "fact_index": "Vårt index {year}",
+    "fact_index_scb": "SCB:s eget index {year}",
     "answer_footer_title": "100 betyder den genomsnittliga kommunen, inte landet som helhet.",
     "answer_footer_text": (
         "Varje kommun väger lika i jämförelsen, stor som liten. Därför ligger "
@@ -203,7 +218,7 @@ SWEDISH_LABELS = {
     "var_dependency": "Försörjningskvot",
     "var_population": "Befolkningstillväxt",
     "var_education": "Utbildningsnivå",
-    "var_residual": "Residual (kommunspecifika faktorer)",
+    "var_residual": "Oförklarat",
 
     # Map
     "map_click_hint": "Klicka på en kommun i kartan för att få en länk till den.",
@@ -773,7 +788,8 @@ SWEDISH_LABELS = {
         "\n\n"
         "Staplarna mäts i indexenheter, samma enhet som kommunens läge. Lägg ihop "
         "dem och du får hela avståndet till den genomsnittliga kommunen. Den grå "
-        "stapeln är residualen: den del som de fyra variablerna inte förklarar."
+        "stapeln är det oförklarade: den del som de fyra variablerna inte "
+        "förklarar."
         "\n\n"
         "**En färdig uträkning**"
         "\n\n"
@@ -1130,9 +1146,9 @@ GLOSSARY: dict[str, Term] = {
         "stapel, eftersom en stapel skulle se säkrare ut än den är.",
     ),
     "residual": Term(
-        "Residual",
-        "den del av kommunens avvikelse som modellen inte förklarar. En stor "
-        "residual betyder att något annat än de fyra variablerna avgör läget.",
+        "Oförklarat",
+        "den del av kommunens avvikelse som modellen inte förklarar. Är den stor "
+        "avgör något annat än de fyra variablerna läget. Kallas också residual.",
     ),
     "prognos": Term(
         "Prognos och intervall",

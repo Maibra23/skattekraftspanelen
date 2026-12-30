@@ -36,6 +36,7 @@ from src.ui.labels import (  # noqa: E402
     format_interval,
     format_pct,
     format_sek,
+    number_word,
 )
 from src.ui.topbar import render_top  # noqa: E402
 
@@ -121,26 +122,26 @@ if "kommun" not in st.session_state:
     st.session_state["kommun"] = match.iloc[0]
 
 with st.container(key="kb_board"):
-    render_top("answer")
-    with st.popover(L["answer_filter"], type="tertiary"):
-        bands = st.pills(
-            L["label_position_filter"],
-            options=[b.label for b in reversed(POSITION_BANDS)],
-            default=[b.label for b in POSITION_BANDS],
-            selection_mode="multi",
-            key="kb_bands",
+    with render_top("answer"):
+        with st.popover(L["answer_filter"], type="tertiary"):
+            bands = st.pills(
+                L["label_position_filter"],
+                options=[b.label for b in reversed(POSITION_BANDS)],
+                default=[b.label for b in POSITION_BANDS],
+                selection_mode="multi",
+                key="kb_bands",
+            )
+        keep = {b.key for b in POSITION_BANDS if b.label in bands} or {b.key for b in POSITION_BANDS}
+        in_band = latest["relative_position"].map(lambda v: classify_position(v).key in keep)
+        # The chosen kommun stays in the list even when the filter would drop it.
+        listed = latest[in_band | (latest["option"] == st.session_state["kommun"])]
+        # Lowest first: the kommuner furthest below are the ones people look for.
+        st.selectbox(
+            L["answer_search"],
+            options=listed.sort_values("relative_position")["option"].tolist(),
+            key="kommun",
+            label_visibility="collapsed",
         )
-    keep = {b.key for b in POSITION_BANDS if b.label in bands} or {b.key for b in POSITION_BANDS}
-    in_band = latest["relative_position"].map(lambda v: classify_position(v).key in keep)
-    # The chosen kommun stays in the list even when the filter would drop it.
-    listed = latest[in_band | (latest["option"] == st.session_state["kommun"])]
-    # Lowest first: the kommuner furthest below are the ones people look for.
-    st.selectbox(
-        L["answer_search"],
-        options=listed.sort_values("relative_position")["option"].tolist(),
-        key="kommun",
-        label_visibility="collapsed",
-    )
 
     row = latest[latest["option"] == st.session_state["kommun"]].iloc[0]
     kod, name = row["kommun_kod"], row["kommun_name"]
@@ -160,7 +161,7 @@ with st.container(key="kb_board"):
     )
     right.html(
         '<p class="kb-lead">'
-        + L[lead_key].format(kr=format_sek(kronor), pct=f"{abs(gap):.0f}")
+        + L[lead_key].format(kr=format_sek(kronor).removesuffix(" kr"), pct=f"{abs(gap):.0f} procent")
         + "</p>"
     )
     values = latest["relative_position"].tolist()
@@ -212,16 +213,33 @@ with st.container(key="kb_body"):
                     hovertemplate="%{x}<br>" + L["axis_index"] + " %{y:.1f}<extra></extra>",
                 )
             )
+            years, places = history["year"].tolist(), history["relative_position"].tolist()
             fig.add_trace(
                 go.Scatter(
-                    x=[history["year"].iloc[-1]], y=[index], mode="markers+text",
-                    marker={"size": 13, "color": _T["teal"]}, text=[format_index_fine(index)],
-                    textposition="middle right", hoverinfo="skip", cliponaxis=False,
-                    textfont={"family": "Epilogue, sans-serif", "size": 15, "color": _T["ink"]},
+                    x=[years[-1]], y=[index], mode="markers", hoverinfo="skip", cliponaxis=False,
+                    marker={"size": 14, "color": _T["teal"]},
                 )
             )
             fig.add_hline(y=100, line_width=1, line_color=_T["muted"])
-            fig.update_layout(**_layout())
+            # Room above the line for the first value, and the two names at the
+            # right end kept apart when the kommun ends close to 100.
+            low, high = min(*places, 100), max(*places, 100)
+            pad = max(1.0, (high - low) * 0.15)
+            low, high = low - pad, high + pad
+            close = abs(index - 100) < 0.07 * (high - low)
+            mean_shift = 0 if not close else (-20 if index >= 100 else 20)
+            for x, y, label, colour, shift in (
+                (years[0], max(places[:2]), f"<b>{format_index_fine(places[0])}</b>", _T["ink"], (0, 18)),
+                (years[-1], index, f"<b>{format_index_fine(index)}</b>", _T["ink"], (12, 0)),
+                (years[-1], 100, L["answer_trend_mean"], _T["muted"], (12, mean_shift)),
+            ):
+                fig.add_annotation(
+                    x=x, y=y, text=label, showarrow=False, xanchor="left", xshift=shift[0], yshift=shift[1],
+                    font={**_AXIS_FONT, "color": colour},
+                )
+            fig.update_layout(**_layout(margin={"l": 16, "r": 80, "t": 8, "b": 32}))
+            fig.update_xaxes(range=[years[0], years[-1]], tickangle=0, tickvals=[*range(years[0], years[-1] - 2, 5), years[-1]])
+            fig.update_yaxes(range=[low, high], visible=False)
             st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key="kb_index")
             with st.expander(L["explain_position_history_expander"]):
                 st.markdown(L["explain_position_history_text"])
@@ -272,11 +290,11 @@ with st.container(key="kb_body"):
             (drivers[c.removeprefix("contrib_")], float(parts[c]), format_index_points(float(parts[c])), True)
             for c in contrib
         ]
-        strongest = max(bars, key=lambda b: abs(b[1]))
+        strongest = max(contrib, key=lambda c: abs(float(parts[c])))
         rest = float(parts["residual"])
-        partial = abs(rest) > 0.8 * abs(strongest[1])
+        partial = abs(rest) > 0.8 * abs(float(parts[strongest]))
         _heading(
-            L["answer_why_partial"] if partial else L["answer_why_top"].format(driver=strongest[0]),
+            L["answer_why_partial"] if partial else L["answer_why_top"].format(driver=L["driver_" + strongest.removeprefix("contrib_")]),
             L["answer_why_text"].format(year=_MODEL_YEAR),
         )
         st.html(
@@ -323,7 +341,7 @@ with st.container(key="kb_body"):
         _heading(L["answer_peers"])
         with st.container(key="kb_peers", gap=None):
             for _, peer in peers.iterrows():
-                with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+                with st.container(gap=None):
                     st.button(
                         peer["kommun_name"], key=f"kb_peer_{peer['kommun_kod']}", type="tertiary",
                         on_click=_choose, args=(peer["option"],),
@@ -331,7 +349,7 @@ with st.container(key="kb_body"):
                     st.html(
                         '<div class="kb-peer"><span>'
                         + L["answer_peer_row"].format(
-                            lan=_short_lan(peer["lan_name"]), drift=format_index_points(peer["drift_5y"]), since=_SINCE
+                            lan=peer["lan_name"], drift=format_index_points(peer["drift_5y"]), since=_SINCE
                         )
                         + f'</span><span class="kb-num">{format_index_fine(peer["relative_position"])}</span></div>'
                     )
@@ -362,7 +380,7 @@ with st.container(key="kb_body"):
             low, high, value = float(f["lower"]), float(f["upper"]), float(f["drift_forecast"])
             target = int(f["target_year"])
             way = "unsure" if low <= 0 <= high else ("up" if value > 0 else "down")
-            text = L["answer_forecast_text"].format(
+            text = L["answer_forecast_both_ways" if way == "unsure" else "answer_forecast_text"].format(
                 value=format_index_points(value), origin=int(f["origin_year"]),
                 coverage=round(float(f["interval_coverage"]) * 100), interval=format_interval(low, high),
             )
@@ -382,11 +400,15 @@ with st.container(key="kb_body"):
     county = latest[latest["lan_name"] == row["lan_name"]]
     place = int((county["relative_position"] > index).sum()) + 1
     with fifth:
+        above = int((county["relative_position"] >= 100).sum())
+        if len(county) == 1:
+            title, text = "answer_county_only", "answer_county_only_text"
+        else:
+            title = "answer_county_top" if place == 1 else "answer_county_last" if place == len(county) else "answer_county"
+            text = "answer_county_none" if above == 0 else "answer_county_all" if above == len(county) else "answer_county_text"
         _heading(
-            L["answer_county_only"].format(lan=row["lan_name"])
-            if len(county) == 1
-            else L["answer_county"].format(rank=place, total=len(county), lan=row["lan_name"]),
-            L["answer_county_text"].format(above=int((county["relative_position"] >= 100).sum()), total=len(county)),
+            L[title].format(rank=place, total=len(county), lan=row["lan_name"]),
+            L[text].format(above=number_word(above).capitalize()),
         )
         st.html(
             answer.county_html(
@@ -400,20 +422,20 @@ with st.container(key="kb_body"):
         _heading(L["answer_facts"])
         model_row = own[own["year"] == _MODEL_YEAR].iloc[0]
         people = own.dropna(subset=["population"]).iloc[-1]
-        with_year = L["col_with_year"].format
         st.html(
             answer.facts_html(
                 [
                     (L["fact_kronor"].format(year=_YEAR), format_sek(kronor)),
                     (L["fact_population"].format(year=int(people["year"])), f"{int(people['population']):,}".replace(",", "\u202f")),
-                    (with_year(label=L["th_education"], year=_MODEL_YEAR), format_pct(model_row["edu_share"])),
-                    (with_year(label=L["th_unemployment"], year=_MODEL_YEAR), format_pct(model_row["unemployment_rate"])),
-                    (with_year(label=L["index_compare_ours"], year=_YEAR), format_index_fine(index)),
-                    (with_year(label=L["index_compare_scb"], year=_YEAR), f"{row['tax_base_index_riket']:.0f}"),
+                    (L["fact_education"].format(year=_MODEL_YEAR), format_pct(model_row["edu_share"])),
+                    (L["fact_unemployment"].format(year=_MODEL_YEAR), format_pct(model_row["unemployment_rate"])),
+                    (L["fact_dependency"].format(year=_MODEL_YEAR), f"{model_row['dependency_ratio']:.2f}".replace(".", ",")),
+                    (L["fact_index"].format(year=_YEAR), format_index_fine(index)),
+                    (L["fact_index_scb"].format(year=_YEAR), f"{row['tax_base_index_riket']:.0f}"),
                 ]
             )
         )
-        _terms("arbetsloshet", "utbildning", "tva_genomsnitt")
+        _terms("arbetsloshet", "utbildning", "forsorjningskvot", "tva_genomsnitt")
 
     # --- Age, and what it does not say ---------------------------------------
     if not data["age"].empty:

@@ -94,3 +94,45 @@ def test_colours_can_be_read(text, ground, need):
 def test_html_builders_escape_names():
     assert "<b>x" not in answer.county_html([("<b>x</b>", 90.0, "90,0", True)])
     assert "<b>x" not in answer.facts_html([("<b>x</b>", "1")])
+
+
+@pytest.mark.parametrize(
+    "kod, heading, text",
+    [
+        ("0162", "Högst i Stockholms län", None),
+        ("0980", "Ensam kommun i Gotlands län", "Länet har bara en kommun"),
+        ("2380", "Högst i Jämtlands län", "En av länets kommuner når upp till genomsnittet 100."),
+        ("0821", "Lägst i Kalmar län", None),
+    ],
+)
+def test_the_county_section_says_where_the_kommun_stands(kod, heading, text):
+    page = _text(_run(kod))
+    assert heading in page
+    assert text is None or text in page
+
+
+def test_the_county_text_counts_the_kommuner_above_the_mean():
+    truth = _truth()
+    lan = pd.read_parquet(_ROOT / "data" / "processed" / "panel.parquet")[["kommun_kod", "lan_name"]].drop_duplicates()
+    above = truth.merge(lan, on="kommun_kod").groupby("lan_name")["relative_position"].agg(["size", lambda s: (s >= 100).sum()])
+    above.columns = ["size", "above"]
+    codes = truth.merge(lan, on="kommun_kod").drop_duplicates("lan_name").set_index("lan_name")["kommun_kod"]
+    none = above.index[(above["above"] == 0) & (above["size"] > 1)]
+    for name in none:
+        assert "Ingen av länets kommuner når upp till genomsnittet 100." in _text(_run(codes[name])), name
+
+
+def test_the_forecast_says_when_it_can_go_both_ways():
+    forecast = pd.read_parquet(_ROOT / "artifacts" / "forecast.parquet")
+    for kod in ("2380", "0162"):
+        own = forecast[forecast["kommun_kod"] == kod].iloc[0]
+        spans_zero = own["lower"] < 0 < own["upper"]
+        assert ("så den kan gå åt båda håll" in _text(_run(kod))) == spans_zero
+
+
+def test_the_search_comes_before_the_answer_and_nothing_is_a_button_before_it():
+    """The search sits in the top row, so the keyboard reaches it first."""
+    app = _run()
+    order = [type(e).__name__ for e in app.main]
+    assert "Selectbox" in order
+    assert "Button" not in order[: order.index("Selectbox")]
